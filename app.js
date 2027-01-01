@@ -24,6 +24,18 @@
   const EQ_BY = {};
   EQUIP.forEach((e) => { EQ_BY[e.id] = e; });
 
+  const SPOTS = [
+    { id: 'lentil', name: 'غلاية عدس',   x: 52,  y: 112, cost: 180, max: 3, eff: 'الخدمة أسرع ٦٪ لكل مستوى' },
+    { id: 'grill',  name: 'شواية',        x: 106, y: 112, cost: 220, max: 3, eff: 'الخدمة أسرع ٦٪ لكل مستوى' },
+    { id: 'pots',   name: 'حلة مكرونة',   x: 236, y: 112, cost: 200, max: 3, eff: 'الخدمة أسرع ٦٪ لكل مستوى' },
+    { id: 'kettle', name: 'غلاية مشروبات', x: 290, y: 112, cost: 150, max: 3, eff: 'الزباين تيجي أسرع' },
+    { id: 'tables', name: 'طاولات',       x: 46,  y: 214, cost: 200, max: 3, eff: 'مكان لزبون زيادة' },
+    { id: 'cashier', name: 'كاشير',       x: 296, y: 214, cost: 250, max: 3, eff: 'الخدمة أسرع ٨٪ لكل مستوى' },
+    { id: 'staff',  name: 'خانة المساعدين', x: 100, y: 232, cost: 0, max: 3, kind: 'staff' }
+  ];
+  const SPOT_BY = {};
+  SPOTS.forEach((s2) => { SPOT_BY[s2.id] = s2; });
+
   const STAFF = [
     { id: 'chef',    name: 'شيف',    wage: 25, icon: '👨🏽‍🍳', desc: 'بيطبخ — مكان خدمة زيادة' },
     { id: 'waiter',  name: 'ويتر',   wage: 20, icon: '🧑🏽‍🍳', desc: 'بيخدم — مكان خدمة زيادة' },
@@ -95,19 +107,24 @@
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return base;
       const p = JSON.parse(raw);
-      return Object.assign(base, p, {
+      const st = Object.assign(base, p, {
         dishes: Object.assign({}, base.dishes, p.dishes || {}),
-        equip: Object.assign({}, base.equip, p.equip || {}),
-        staff: Object.assign({}, base.staff, p.staff || {}),
         days: Object.assign({}, base.days, p.days || {}),
         unlocked: Array.isArray(p.unlocked) && p.unlocked.length ? p.unlocked : base.unlocked,
         vaults: Object.assign({}, base.vaults, p.vaults || {}),
         branchLvl: Object.assign({}, base.branchLvl, p.branchLvl || {}),
         setups: Object.assign({}, p.setups || {})
       });
-      if ((!st.setups || !Object.keys(st.setups).length) && (p.equip || p.staff)) {
-        st.setups = { cairo: { equip: Object.assign({}, p.equip || {}), staff: Object.assign({}, p.staff || {}) } };
+      if (!st.setups || !Object.keys(st.setups).length) {
+        st.setups = {};
+        if (p.equip || p.staff) {
+          st.setups.cairo = {
+            equip: Object.assign({ grill: 0, pots: 0, tables: 0, cashier: 0, decor: 0 }, p.equip || {}),
+            staff: Object.assign({ chef: false, waiter: false, cashier: false }, p.staff || {})
+          };
+        }
       }
+      return st;
     } catch (e) { return base; }
   }
   function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
@@ -157,8 +174,8 @@
   const eqLvl = (id) => setupOf()[ 'equip' ][id] || 0;
   const seats = () => 2 + eqLvl('tables');
   const slots = () => 1 + (setupOf().staff.chef ? 1 : 0) + (setupOf().staff.waiter ? 1 : 0);
-  const serviceTime = () => Math.max(1.6, 5.0 * (1 - 0.08 * (eqLvl('grill') + eqLvl('pots'))) * (1 - (setupOf().staff.cashier ? 0.1 : 0)));
-  const arrivalGap = () => clamp(3.2 - S.rep * 0.012 - 0.05 * eqLvl('cashier'), 1.0, 3.2);
+  const serviceTime = () => Math.max(1.4, 5.0 * (1 - 0.06 * (eqLvl('grill') + eqLvl('pots') + eqLvl('lentil'))) * (1 - 0.08 * eqLvl('cashier')) * (1 - (setupOf().staff.cashier ? 0.1 : 0)));
+  const arrivalGap = () => clamp(3.2 - S.rep * 0.012 - 0.06 * eqLvl('kettle'), 1.0, 3.2);
   const wages = () => STAFF.reduce((sum, s) => sum + (setupOf().staff[s.id] ? s.wage : 0), 0);
   const menu = () => DISHES.filter((d) => S.dishes[d.id].on && S.rep >= d.rep);
 
@@ -168,7 +185,7 @@
     mapCoins: $('#map-coins'), mapGrid: $('#map-grid'), restBranch: $('#rest-branch'), vaultList: $('#vault-list'),
     startCoins: $('#start-coins'), startRep: $('#start-rep'), startDay: $('#start-day'),
     restCoins: $('#rest-coins'), sceneCap: $('#scene-cap'),
-    panes: { equip: $('#pane-equip'), menu: $('#pane-menu'), staff: $('#pane-staff') },
+    panes: { menu: $('#pane-menu'), staff: $('#pane-staff') },
     dayClock: $('#day-clock'), dayIncome: $('#day-income'), dayProgress: $('#day-progress'),
     dayServed: $('#day-served'), dayWalk: $('#day-walk'), dayRep: $('#day-rep'), dayFloor: $('#day-floor'),
     ovlReport: $('#ovl-report'), reportEmoji: $('#report-emoji'), reportDay: $('#report-day'),
@@ -354,30 +371,115 @@
     if (dlgResolve) { dlgResolve(v); dlgResolve = null; }
   }
 
-  /* ---------- المشهد ---------- */
-  function renderScene() {
-    el.sceneCap.textContent = seats() + ' طاولة · ' + slots() + ' مكان خدمة';
-    const tablesG = $('#s-tables');
-    if (tablesG) {
-      const n = seats();
-      let out = '';
-      for (let i = 0; i < n; i++) {
-        const x = 116 + (i % 3) * 58;
-        const y = 104 + Math.floor(i / 3) * 34;
-        out += '<rect x="' + x + '" y="' + y + '" width="44" height="5" rx="2.5" fill="#8C5A2B"/>' +
-          '<rect x="' + (x + 4) + '" y="' + (y + 5) + '" width="5" height="14" fill="#8C5A2B"/>' +
-          '<rect x="' + (x + 35) + '" y="' + (y + 5) + '" width="5" height="14" fill="#8C5A2B"/>';
-      }
-      tablesG.innerHTML = out;
-    }
-    const decor = $('#s-decor');
-    if (decor) {
-      const d = eqLvl('decor');
-      decor.innerHTML = d >= 1 ? '<circle cx="160" cy="52" r="7" fill="#E9C46A"/><rect x="158" y="34" width="4" height="16" fill="#8C7A63"/>' : '';
-      if (d >= 2) decor.innerHTML += '<circle cx="196" cy="52" r="7" fill="#E9C46A"/><rect x="194" y="34" width="4" height="16" fill="#8C7A63"/>';
-      if (d >= 3) decor.innerHTML += '<circle cx="124" cy="52" r="7" fill="#E9C46A"/><rect x="122" y="34" width="4" height="16" fill="#8C7A63"/>';
-    }
+  /* ---------- المشهد والأماكن ---------- */
+  function deviceSvg(id) {
+    const c = '#A63A1B', g2 = '#C9B393';
+    if (id === 'lentil') return '<ellipse cx="0" cy="8" rx="16" ry="6" fill="#8B5E3C"/><rect x="-16" y="-4" width="32" height="12" rx="4" fill="' + g2 + '"/><ellipse cx="0" cy="-4" rx="16" ry="5" fill="#A4713F"/>';
+    if (id === 'grill') return '<rect x="-17" y="-2" width="34" height="12" rx="4" fill="#5A4634"/><circle cx="-8" cy="4" r="3" fill="' + c + '"/><circle cx="0" cy="4" r="3" fill="#D99A2B"/><circle cx="8" cy="4" r="3" fill="' + c + '"/><rect x="-17" y="-10" width="34" height="5" rx="2" fill="#8C7A63"/>';
+    if (id === 'pots') return '<rect x="-15" y="-3" width="30" height="15" rx="4" fill="#6E5B45"/><rect x="-15" y="6" width="30" height="6" rx="3" fill="#5A4634"/><ellipse cx="0" cy="-3" rx="15" ry="5" fill="#E8BE63" stroke="#C89A3E" stroke-width="1.2"/><rect x="-2.5" y="-9" width="5" height="4" rx="2" fill="#8C7A63"/>';
+    if (id === 'kettle') return '<rect x="-10" y="-6" width="20" height="20" rx="5" fill="#FFF8EA" stroke="' + g2 + '" stroke-width="2"/><path d="M-10 -2h20" stroke="' + c + '" stroke-width="3"/><rect x="-3" y="-12" width="6" height="6" rx="2" fill="' + g2 + '"/>';
+    if (id === 'tables') return '<rect x="-18" y="0" width="36" height="5" rx="2.5" fill="#8C5A2B"/><rect x="-13" y="5" width="4" height="10" fill="#8C5A2B"/><rect x="9" y="5" width="4" height="10" fill="#8C5A2B"/>';
+    if (id === 'cashier') return '<rect x="-18" y="0" width="36" height="12" rx="4" fill="' + g2 + '"/><rect x="-8" y="-8" width="16" height="8" rx="2" fill="#5A4634"/><circle cx="0" cy="-4" r="2" fill="#2FA37C"/>';
+    return '';
   }
+
+  function staffRoleNext() {
+    const st = setupOf().staff;
+    if (!st.chef) return 'chef';
+    if (!st.waiter) return 'waiter';
+    if (!st.cashier) return 'cashier';
+    return null;
+  }
+  function staffCount() {
+    const st = setupOf().staff;
+    return (st.chef ? 1 : 0) + (st.waiter ? 1 : 0) + (st.cashier ? 1 : 0);
+  }
+  const upCost = (sp, lvl) => Math.round(sp.cost * Math.pow(1.7, lvl));
+
+  function renderScene() {
+    const g = document.getElementById('spots');
+    if (!g) return;
+    let html = '';
+    SPOTS.forEach((sp) => {
+      const isStaff = sp.kind === 'staff';
+      const lvl = isStaff ? staffCount() : eqLvl(sp.id);
+      const maxed = !isStaff && lvl >= sp.max;
+      let price = 0;
+      if (isStaff) {
+        const role = staffRoleNext();
+        price = role ? ST_BY[role].wage * 2 : 0;
+      } else {
+        price = lvl ? upCost(sp, lvl) : sp.cost;
+      }
+      const canAfford = !isStaff ? S.coins >= price : (staffRoleNext() ? S.coins >= price : false);
+      const label = isStaff
+        ? (staffRoleNext() ? ST_BY[staffRoleNext()].name + ' · ' + price : 'الفريق كامل')
+        : (lvl ? sp.name : '+' + price);
+      html += '<g class="spot' + (lvl ? ' is-built' : ' is-empty') + (canAfford && !maxed ? ' can-buy' : '') +
+        '" data-spot="' + sp.id + '" transform="translate(' + sp.x + ',' + sp.y + ')">' +
+        '<circle class="spot__hit" r="24" fill="transparent"/>';
+      if (lvl) {
+        html += deviceSvg(sp.id);
+        if (!isStaff) {
+          let pips = '';
+          for (let i = 0; i < sp.max; i++) pips += '<circle cx="' + (-10 + i * 10) + '" cy="20" r="2.6" fill="' + (i < lvl ? '#A63A1B' : '#E0D0BB') + '"/>';
+          html += pips;
+        } else {
+          let fig = '';
+          for (let i = 0; i < lvl; i++) {
+            const dx = (i - (lvl - 1) / 2) * 17;
+            fig += '<g transform="translate(' + dx + ',0)">' +
+              '<ellipse cx="0" cy="10" rx="7" ry="2.6" fill="rgba(90,70,52,.18)"/>' +
+              '<rect x="-5" y="-4" width="10" height="13" rx="4" fill="#FFF8EA"/>' +
+              '<rect x="-5" y="3" width="10" height="4" rx="1.5" fill="#A63A1B"/>' +
+              '<circle cx="0" cy="-9" r="5" fill="#F3D2A8"/>' +
+              '<path d="M-5 -11a5 5 0 0 1 10 0z" fill="#1F5E4A"/>' +
+              '</g>';
+          }
+          html += fig + '<text x="0" y="-26" text-anchor="middle" font-family="Cairo, sans-serif" font-size="9" font-weight="800" fill="#1F5E4A">' + lvl + ' مساعد</text>';
+        }
+      } else {
+        html += '<circle r="15" fill="rgba(255,253,247,.7)" stroke="#C9A98A" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+          '<text x="0" y="4" text-anchor="middle" font-family="Cairo, sans-serif" font-size="14" font-weight="800" fill="#B39C88">+</text>';
+      }
+      html += '<text x="0" y="' + (lvl ? 34 : 30) + '" text-anchor="middle" font-family="Cairo, sans-serif" font-size="9.5" font-weight="800" fill="#5A4634">' + label + '</text>' +
+        '</g>';
+    });
+    g.innerHTML = html;
+    g.querySelectorAll('.spot').forEach((node) => {
+      node.addEventListener('click', () => tapSpot(node.dataset.spot));
+    });
+    const capEl = el.sceneCap;
+    if (capEl) capEl.textContent = seats() + ' كرسي · ' + slots() + ' خدمة · ' + staffCount() + ' مساعد';
+  }
+
+  function tapSpot(id) {
+    const sp = SPOT_BY[id];
+    if (!sp) return;
+    if (sp.kind === 'staff') {
+      const role = staffRoleNext();
+      if (!role) { toast('الفريق كامل — تقدر تسرّح من تاب الفريق'); return; }
+      const cost = ST_BY[role].wage * 2;
+      if (S.coins < cost) { toast('محتاج ' + (cost - S.coins) + ' جنيه كمان'); Sound.bad(); return; }
+      S.coins -= cost;
+      setupOf().staff[role] = true;
+      save(); Sound.win();
+      toast(ST_BY[role].name + ' جه ووقف جنبك 🤝');
+      renderRest();
+      return;
+    }
+    const lvl = eqLvl(id);
+    if (lvl >= sp.max) { toast(sp.name + ' في أعلى مستوى'); return; }
+    const price = lvl ? upCost(sp, lvl) : sp.cost;
+    if (S.coins < price) { toast('محتاج ' + (price - S.coins) + ' جنيه كمان'); Sound.bad(); return; }
+    S.coins -= price;
+    setupOf().equip[id] = lvl + 1;
+    save(); Sound.coin();
+    toast(lvl ? sp.name + ' اتطوّر ⬆️' : sp.name + ' اتولد في المطعم ✨');
+    renderRest();
+  }
+
+  function renderEquip() { /* اتشال: البناء بقى في المشهد */ }
 
   /* ---------- تبويبات ---------- */
   function setTab(tab) {
@@ -389,46 +491,9 @@
     el.restCoins.textContent = fmt(S.coins);
     if (el.restBranch) el.restBranch.textContent = branch().name + ' · ' + (S.days[S.branch] || 0) + '/' + branch().days;
     renderScene();
-    renderEquip();
     renderMenu();
     renderStaff();
     $('#btn-day').textContent = 'شغّل اليوم ' + S.day;
-  }
-
-  function renderEquip() {
-    const wrap = el.panes.equip;
-    wrap.innerHTML = '';
-    EQUIP.forEach((e) => {
-      const lvl = eqLvl(e.id);
-      const maxed = lvl >= e.max;
-      const price = maxed ? 0 : e.cost[lvl];
-      const card = document.createElement('div');
-      card.className = 'mcard';
-      let dots = '';
-      for (let i = 0; i < e.max; i++) dots += '<i class="' + (i < lvl ? 'on' : '') + '"></i>';
-      card.innerHTML =
-        '<div class="mcard__body"><div class="mcard__top"><b>' + e.name + '</b><span class="mcard__lvl">مستوى ' + lvl + '</span></div>' +
-        '<small>' + e.desc + '</small><div class="dots">' + dots + '</div></div>' +
-        (maxed ? '<button class="buy is-max">الأعلى</button>' : '<button class="buy">💰 ' + price + '</button>');
-      const btn = card.querySelector('.buy');
-      if (!maxed) {
-        btn.disabled = S.coins < price;
-        btn.addEventListener('click', () => buyEquip(e));
-      }
-      wrap.appendChild(card);
-    });
-  }
-
-  function buyEquip(e) {
-    const lvl = eqLvl(e.id);
-    if (lvl >= e.max) return;
-    const price = e.cost[lvl];
-    if (S.coins < price) { toast('محتاج ' + (price - S.coins) + ' جنيه كمان'); Sound.bad(); return; }
-    S.coins -= price;
-    setupOf().equip[e.id] = lvl + 1;
-    save(); Sound.coin();
-    toast(e.name + ' اتطوّر ⬆️');
-    renderRest();
   }
 
   function renderMenu() {

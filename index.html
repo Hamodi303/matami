@@ -61,38 +61,35 @@
     </header>
     <div class="panel__body">
       <div class="scene" id="scene">
-        <svg viewBox="0 0 340 190" class="scene__svg" aria-hidden="true">
-          <rect x="0" y="0" width="340" height="190" fill="#F6E7CC"/>
-          <rect x="0" y="132" width="340" height="58" fill="#D9C39C"/>
-          <g id="s-wall">
-            <rect x="0" y="0" width="340" height="24" fill="#A63A1B"/>
-            <text x="170" y="18" text-anchor="middle" font-family="Cairo, sans-serif" font-size="13" font-weight="800" fill="#FFF3D8">مطعم كشري</text>
+        <svg viewBox="0 0 340 270" class="scene__svg" aria-hidden="true">
+          <rect x="0" y="0" width="340" height="270" fill="#F6E7CC"/>
+          <rect x="0" y="0" width="340" height="26" fill="#A63A1B"/>
+          <text x="170" y="19" text-anchor="middle" font-family="Cairo, sans-serif" font-size="13" font-weight="800" fill="#FFF3D8">مطعم كشري</text>
+          <rect x="0" y="160" width="340" height="110" fill="#D9C39C"/>
+          <rect x="10" y="104" width="320" height="34" rx="6" fill="#C9B393"/>
+          <g id="spots"></g>
+          <g id="chef">
+            <ellipse cx="170" cy="238" rx="28" ry="7" fill="rgba(90,60,30,.18)"/>
+            <rect x="150" y="196" width="40" height="42" rx="12" fill="#FFFDF7" stroke="#E2CBA6" stroke-width="2"/>
+            <rect x="154" y="196" width="32" height="10" rx="4" fill="#A63A1B"/>
+            <circle cx="170" cy="178" r="16" fill="#F2C79B"/>
+            <path d="M154 172c0-11 7-17 16-17s16 6 16 17z" fill="#FFFDF7" stroke="#E2CBA6" stroke-width="2"/>
+            <rect x="154" y="166" width="32" height="6" rx="3" fill="#FFFDF7" stroke="#E2CBA6" stroke-width="1.5"/>
+            <circle cx="164" cy="178" r="2.2" fill="#2B2118"/>
+            <circle cx="176" cy="178" r="2.2" fill="#2B2118"/>
+            <path d="M165 186c3 2 7 2 10 0" stroke="#8C5A2B" stroke-width="2" fill="none" stroke-linecap="round"/>
           </g>
-          <g id="s-decor"></g>
-          <g id="s-kitchen">
-            <rect x="14" y="92" width="86" height="42" rx="6" fill="#C9B393"/>
-            <rect x="20" y="74" width="30" height="20" rx="4" fill="#8C7A63"/>
-            <circle cx="66" cy="80" r="11" fill="#A63A1B"/>
-            <circle cx="84" cy="82" r="8" fill="#D99A2B"/>
-          </g>
-          <g id="s-cashier">
-            <rect x="238" y="96" width="82" height="38" rx="6" fill="#B9A17C"/>
-            <rect x="252" y="84" width="26" height="14" rx="3" fill="#8C7A63"/>
-            <circle cx="296" cy="88" r="7" fill="#1F5E4A"/>
-          </g>
-          <g id="s-tables"></g>
         </svg>
         <div class="scene__badge" id="scene-cap">٢ طاولة</div>
       </div>
+      <p class="scene__hint" id="scene-hint">دوس على أي مكان فاضي في المطعم وحط فلوسك — الجهاز هيتولد مكانه</p>
 
       <div class="tabs" id="tabs">
-        <button class="tab is-on" data-tab="equip">الأجهزة</button>
-        <button class="tab" data-tab="menu">المنيو</button>
+        <button class="tab is-on" data-tab="menu">المنيو</button>
         <button class="tab" data-tab="staff">الفريق</button>
       </div>
 
-      <div class="tabpane is-on" id="pane-equip"></div>
-      <div class="tabpane" id="pane-menu"></div>
+      <div class="tabpane is-on" id="pane-menu"></div>
       <div class="tabpane" id="pane-staff"></div>
 
       <button class="btn btn--primary btn--sticky" id="btn-day">شغّل اليوم</button>

@@ -547,7 +547,7 @@ html[dir="rtl"] .track__fill{left:auto;right:0}
 
 /* ================= v3 — إدارة ================= */
 .scene__badge{
-  position:absolute;bottom:8px;right:10px;background:rgba(43,33,24,.78);color:#fff;
+  position:absolute;top:34px;left:10px;background:rgba(43,33,24,.78);color:#fff;
   font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:99px;
 }
 .scene{position:relative}
@@ -576,7 +576,7 @@ html[dir="rtl"] .track__fill{left:auto;right:0}
 .price{display:flex;align-items:center;gap:10px;margin-top:6px}
 .price b{font-size:14px;min-width:64px;text-align:center}
 .step{
-  width:30px;height:30px;border-radius:50%;background:#FBF2E2;border:1px solid var(--line);
+  flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:#FBF2E2;border:1px solid var(--line);
   font-size:16px;font-weight:900;color:var(--brand);display:grid;place-items:center;
 }
 .step:active{transform:scale(.94)}
@@ -652,3 +652,14 @@ html[dir="rtl"] .track__fill{left:auto;right:0}
 .vault__btn--ghost:disabled{background:#F5ECE2;color:#B39C88;border-color:var(--line)}
 #report-remit{font-size:11.5px;color:var(--mint);font-weight:800;display:block;padding:8px 14px;background:#F3FBF6}
 .cust.is-queue{background:#FBF2E2;border-style:dashed;opacity:.85}
+
+/* ---------- الأماكن في المشهد ---------- */
+.scene__svg{display:block;width:100%;height:auto}
+.spot{cursor:pointer}
+.spot__hit{pointer-events:all}
+.spot.is-empty .spot__hit{animation:breathe 2.4s ease-in-out infinite}
+.spot.can-buy circle[stroke-dasharray]{stroke:#D99A2B}
+.spot.is-built:active{transform-box:fill-box}
+.spot:active .spot__hit{opacity:.35}
+@keyframes breathe{0%,100%{opacity:1}50%{opacity:.55}}
+.scene__hint{margin:6px 2px 12px;font-size:11.5px;font-weight:700;color:var(--muted);text-align:center}
