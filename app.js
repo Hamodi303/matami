@@ -110,9 +110,32 @@
     clearTimeout(saveTimer);
     saveTimer = setTimeout(saveNow, 200);
   }
-  function saveNow() {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {}
-  }
+  function saveNow() { Storage.save(S); }
+
+  /* نقطة واحدة للحفظ والتحميل.
+     دلوقتي: التخزين المحلي على الجهاز (وضع الضيف).
+     لما السيرفر يتوصل (Firebase مثلًا): يتظبط SYNC.enabled + الدالتين، وباقي اللعبة مش بتتغير. */
+  const SYNC = {
+    enabled: false,
+    provider: null,
+    push(state) { /* TODO: ارفع التقدم للسيرفر */ },
+    pull() { return null; /* TODO: نزّل التقدم من السيرفر */ },
+    signIn(provider) { return Promise.reject(new Error('sync_not_connected')); }
+  };
+
+  const Storage = {
+    save(state) {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (SYNC.enabled) SYNC.push(state);
+    },
+    load() {
+      if (SYNC.enabled) {
+        const remote = SYNC.pull();
+        if (remote) return remote;
+      }
+      try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { return null; }
+    }
+  };
 
   /* ---------------- الصوت (مقفول افتراضيًا) ---------------- */
   const Sound = {
@@ -164,7 +187,7 @@
   const el = {
     screens: {
       start: $('#screen-start'), boil: $('#screen-boil'), game: $('#screen-game'),
-      market: $('#screen-market'), staff: $('#screen-staff'), upgrades: $('#screen-upgrades'),
+      market: $('#screen-market'), staff: $('#screen-staff'), account: $('#screen-account'), upgrades: $('#screen-upgrades'),
       shop: $('#screen-shop'), settings: $('#screen-settings')
     },
     startCoins: $('#start-coins'), startDay: $('#start-day'), startServed: $('#start-served'),
@@ -203,6 +226,7 @@
     if (name === 'shop') renderShop();
     if (name === 'market') renderMarket();
     if (name === 'staff') renderStaff();
+    if (name === 'account') renderAccount();
     if (name === 'settings') renderSettings();
     if (name === 'start') renderStart();
     if (name === 'boil') renderBoil();
@@ -1177,6 +1201,12 @@
     }
   }
 
+  function renderAccount() {
+    $('#account-coins').textContent = fmt(S.coins);
+    $('#account-day').textContent = S.day;
+    $('#account-served').textContent = S.totalServed;
+  }
+
   function renderSettings() {
     el.switchSound.classList.toggle('is-on', !!S.sound);
   }
@@ -1250,6 +1280,12 @@
       el.ovlFail.classList.remove('is-open');
       startDay(S.day);
     });
+
+    $('#btn-google').addEventListener('click', () => {
+      // مفيش تسجيل وهمي: الزرار بيوضّح الحالة الحقيقية بس
+      confirmDialog('سجّل بجوجل', 'التسجيل لسه مش متوصل. تقدمك دلوقتي محفوظ على الجهاز، وأول ما التسجيل يتوصل هتقدر تربط الحساب وتلاقي تقدمك على أي تليفون.').then(() => {});
+    });
+    $('#btn-guest').addEventListener('click', () => showScreen(G.running ? 'game' : 'start'));
 
     el.dlgOk.addEventListener('click', () => closeDialog(true));
     el.dlgCancel.addEventListener('click', () => closeDialog(false));

@@ -49,6 +49,7 @@
       </div>
 
       <div class="start__links">
+        <button class="link-btn" data-open="account">👤 الحساب</button>
         <button class="link-btn" data-open="staff">🤝 الفريق</button>
         <button class="link-btn" data-open="market">🧺 السوق</button>
         <button class="link-btn" data-open="shop">🛒 المتجر</button>
@@ -160,6 +161,32 @@
     </div>
   </section>
 
+  <!-- ============ ACCOUNT ============ -->
+  <section class="screen screen--panel" id="screen-account">
+    <header class="panel__head">
+      <button class="icon-btn" data-back aria-label="رجوع">→</button>
+      <h2>الحساب</h2>
+      <span class="pill pill--sm pill--ghost">ضيف</span>
+    </header>
+    <div class="panel__body">
+      <div class="account-card">
+        <div class="account-ava">👤</div>
+        <div>
+          <b id="account-name">بتلعب كضيف</b>
+          <small id="account-sub">تقدمك محفوظ على الجهاز ده بس</small>
+        </div>
+      </div>
+      <div class="rows rows--summary">
+        <div class="row row--static"><span>الفلوس</span><b id="account-coins">0</b></div>
+        <div class="row row--static"><span>اليوم</span><b id="account-day">1</b></div>
+        <div class="row row--static"><span>زبائن اتخدموا</span><b id="account-served">0</b></div>
+      </div>
+      <button class="btn btn--primary" id="btn-google" style="margin-top:14px">سجّل بجوجل</button>
+      <button class="link-btn link-btn--muted" id="btn-guest" style="margin-top:6px">العب كضيف</button>
+      <p class="fine">التسجيل هيتوصل في تحديث جاي. لحد ساعتها تقدمك محفوظ على الجهاز، وأول ما تسجّل هيتزامن مع حسابك ويفضل معاك على أي تليفون.</p>
+    </div>
+  </section>
+
   <!-- ============ MARKET ============ -->
   <section class="screen screen--panel" id="screen-market">
     <header class="panel__head">
@@ -215,6 +242,10 @@
         <button class="row" id="set-sound">
           <span class="row__label"><span aria-hidden="true">🔊</span> الصوت</span>
           <span class="switch" id="switch-sound" aria-hidden="true"><i></i></span>
+        </button>
+        <button class="row" data-open="account">
+          <span class="row__label"><span aria-hidden="true">👤</span> الحساب</span>
+          <span class="row__chev">›</span>
         </button>
         <a class="row" href="./privacy.html" target="_blank" rel="noopener">
           <span class="row__label"><span aria-hidden="true">🔒</span> سياسة الخصوصية</span>
