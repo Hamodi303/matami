@@ -61,6 +61,7 @@
     </header>
     <div class="panel__body">
       <div class="scene" id="scene">
+        <canvas id="scene3d" class="scene__3d"></canvas>
         <svg viewBox="0 0 340 300" class="scene__svg" aria-hidden="true">
           <defs>
             <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1">
@@ -215,8 +216,8 @@
           <g id="chef" filter="url(#fSoft)" transform="translate(250,286)"></g>
           <rect class="fx-vig" width="340" height="300" fill="url(#gVig)" pointer-events="none"/>
         </svg>
-        <div class="scene__badge" id="scene-cap">٢ طاولة</div>
       </div>
+      <div class="scene__meta"><span class="scene__badge" id="scene-cap">٢ كرسي · ١ خدمة</span></div>
       <p class="scene__hint" id="scene-hint">دوس على أي مكان فاضي في المطعم وحط فلوسك — الجهاز هيتولد مكانه</p>
 
       <div class="tabs" id="tabs">
@@ -331,5 +332,6 @@
 </div>
 
 <script src="./app.js"></script>
+  <script type="module" src="./scene3d.js"></script>
 </body>
 </html>

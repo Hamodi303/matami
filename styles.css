@@ -776,3 +776,11 @@ html[dir="rtl"] .track__fill{left:auto;right:0}
 .fin-row--net span{font-weight:900;color:var(--ink)}
 .fin-row--hist span{color:var(--muted)}
 .fin-empty{margin:0;font-size:12px;color:var(--muted);font-weight:700}
+
+/* ===== 3D scene ===== */
+.scene{position:relative;background:linear-gradient(180deg,#F7E3BE,#E3C08B)}
+.scene__3d{display:none;width:100%;aspect-ratio:340/300;height:auto}
+.scene.is-3d .scene__3d{display:block}
+.scene.is-3d .scene__svg{display:none}
+.scene__meta{display:flex;justify-content:center;margin:8px 0 0}
+.scene__meta .scene__badge{position:static;transform:none;background:rgba(43,33,24,.78);color:#FFF3D8;font-size:11.5px;padding:5px 12px;border-radius:999px;box-shadow:0 4px 12px rgba(60,30,10,.18)}
