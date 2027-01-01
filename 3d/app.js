@@ -584,6 +584,7 @@
       const sc = document.getElementById('scene');
       if (sc) sc.classList.add('is-3d');
       sync3d();
+      window.Scene3D.setActive(current === 'rest');
     } catch (e) {
       console.error('3d init failed:', e && e.message, e && e.stack);
       const sc = document.getElementById('scene');

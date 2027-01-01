@@ -10,11 +10,11 @@ const SPOT_LAYOUT = {
   staff:   { x:  2.0, y: 0,    z:  1.1, kind: 'floor' }
 };
 
-let renderer, scene, camera, raycaster, pointer, clock, active = true, high = true;
-const cam = { theta: 0.72, phi: 0.62, radius: 13.2, target: new THREE.Vector3(0, 0.8, -0.2), locked: false };
-const PLAY_VIEW = { theta: 0.72, phi: 0.62, radius: 13.2 };
+let renderer, scene, camera, raycaster, pointer, clock, active = true, high = true, frameCount = 0;
+const cam = { theta: 0.72, phi: 0.62, radius: 14.2, target: new THREE.Vector3(-0.2, 0.8, 0.1), locked: false };
+const PLAY_VIEW = { theta: 0.72, phi: 0.62, radius: 14.2 };
 const PRESETS = {
-  play:   { theta: 0.72, phi: 0.62, radius: 13.2 },
+  play:   { theta: 0.72, phi: 0.62, radius: 14.2 },
   front:  { theta: 0.0,  phi: 0.44, radius: 12.4 },
   side:   { theta: 1.35, phi: 0.5,  radius: 12.8 },
   top:    { theta: 0.6,  phi: 1.02, radius: 14.5 }
@@ -246,10 +246,9 @@ function loadCharacters(cb) {
 }
 
 const CUSTOMER_PATH = [
-  new THREE.Vector3(-5.6, 0, 2.8),
-  new THREE.Vector3(-1.2, 0, 1.9),
-  new THREE.Vector3(-2.4, 0, 2.3),
-  new THREE.Vector3(-5.6, 0, 2.8)
+  new THREE.Vector3(-2.6, 0, 2.4),
+  new THREE.Vector3(-1.9, 0, 0.4),
+  new THREE.Vector3(-2.6, 0, 2.4)
 ];
 
 function spawnCustomer() {
@@ -451,6 +450,8 @@ function init(canvas, opts) {
   canvas.addEventListener('pointermove', onPointerMove);
   canvas.addEventListener('pointerup', onPointerUp);
   canvas.addEventListener('pointercancel', onPointerUp);
+  active = true;
+  if (!raf) animate();
   canvas.addEventListener('wheel', (e) => {
     if (cam.locked) return;
     e.preventDefault();
@@ -627,9 +628,10 @@ function sync(state) {
 function animate() {
   raf = requestAnimationFrame(animate);
   if (!renderer || !active) return;
-  const t = clock.getElapsedTime();
-  const dt = Math.min(0.05, clock.getDelta ? 0.033 : 0.033);
-  updateCustomers(0.016);
+  const dt = Math.min(0.12, clock.getDelta());
+  const t = clock.elapsedTime;
+  frameCount++;
+  updateCustomers(dt);
   const swing = (o, moving, ph, amp) => {
     const a = moving ? Math.sin(t * 7 + ph) * amp : 0;
     if (o.userData.armL) o.userData.armL.rotation.x = a;
@@ -694,7 +696,7 @@ function setGfx(isHigh) {
   resize();
 }
 
-function setActive(v) { active = v; }
+function setActive(v) { active = v; if (v && renderer && !raf) animate(); }
 function setTapHandler(fn) { onTap = fn; }
 
 function debugProject(id) {
@@ -709,11 +711,12 @@ function debugProject(id) {
 function debugInfo() {
   return {
     rawH: charTemplate ? charTemplate.rawH : null,
+    active: !!active, loop: !!raf, timer: +customerTimer.toFixed(2), nCust: customers.length, tick: frameCount,
     prim: !!(charTemplate && charTemplate.prim),
     customers: customers.map((c) => { const b = new THREE.Box3().setFromObject(c); return { x: +c.position.x.toFixed(2), z: +c.position.z.toFixed(2), h: +(b.max.y - b.min.y).toFixed(2) }; }),
     staff: Object.keys(spotObjects).filter((id) => spotObjects[id].people && spotObjects[id].people.length).map((id) => { const e = spotObjects[id]; const b = new THREE.Box3().setFromObject(e.people[0]); return { id: id, n: e.people.length, h: +(b.max.y - b.min.y).toFixed(2) }; }),
     cam: getCamera()
   };
 }
-window.Scene3D = { init, sync, setGfx, setActive, setTapHandler, debugProject, setCamera, setPreset, setLock, getCamera, debugInfo };
+window.Scene3D = { init, sync, setGfx, setActive, setTapHandler, debugProject, setCamera, setPreset, setLock, getCamera, debugInfo, spawnNow: () => spawnCustomer() };
 window.dispatchEvent(new Event('scene3d-ready'));
