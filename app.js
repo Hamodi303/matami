@@ -25,13 +25,13 @@
   EQUIP.forEach((e) => { EQ_BY[e.id] = e; });
 
   const SPOTS = [
-    { id: 'lentil', name: 'عدس',   x: 52,  y: 112, cost: 180, max: 3, eff: 'الخدمة أسرع ٦٪ لكل مستوى' },
-    { id: 'grill',  name: 'شواية',        x: 106, y: 112, cost: 220, max: 3, eff: 'الخدمة أسرع ٦٪ لكل مستوى' },
-    { id: 'pots',   name: 'حلة',   x: 236, y: 112, cost: 200, max: 3, eff: 'الخدمة أسرع ٦٪ لكل مستوى' },
-    { id: 'kettle', name: 'غلاية', x: 290, y: 112, cost: 150, max: 3, eff: 'الزباين تيجي أسرع' },
-    { id: 'tables', name: 'طاولات',       x: 46,  y: 214, cost: 200, max: 3, eff: 'مكان لزبون زيادة' },
-    { id: 'cashier', name: 'كاشير',       x: 296, y: 214, cost: 250, max: 3, eff: 'الخدمة أسرع ٨٪ لكل مستوى' },
-    { id: 'staff',  name: 'المساعدين', x: 100, y: 208, cost: 0, max: 3, kind: 'staff' }
+    { id: 'lentil', name: 'عدس',   x: 52,  y: 160, cost: 180, max: 3, eff: 'الخدمة أسرع ٦٪ لكل مستوى' },
+    { id: 'grill',  name: 'شواية', x: 112, y: 160, cost: 220, max: 3, eff: 'الخدمة أسرع ٦٪ لكل مستوى' },
+    { id: 'pots',   name: 'حلة',   x: 172, y: 160, cost: 200, max: 3, eff: 'الخدمة أسرع ٦٪ لكل مستوى' },
+    { id: 'kettle', name: 'غلاية', x: 232, y: 160, cost: 150, max: 3, eff: 'الزباين تيجي أسرع' },
+    { id: 'cashier', name: 'كاشير', x: 292, y: 160, cost: 250, max: 3, eff: 'الخدمة أسرع ٨٪ لكل مستوى' },
+    { id: 'tables', name: 'طاولات', x: 62, y: 252, cost: 200, max: 3, eff: 'مكان لزبون زيادة' },
+    { id: 'staff',  name: 'المساعدين', x: 150, y: 250, cost: 0, max: 3, kind: 'staff' }
   ];
   const SPOT_BY = {};
   SPOTS.forEach((s2) => { SPOT_BY[s2.id] = s2; });
@@ -39,7 +39,8 @@
   const STAFF = [
     { id: 'chef',    name: 'شيف',    wage: 25, icon: '👨🏽‍🍳', desc: 'بيطبخ — مكان خدمة زيادة' },
     { id: 'waiter',  name: 'ويتر',   wage: 20, icon: '🧑🏽‍🍳', desc: 'بيخدم — مكان خدمة زيادة' },
-    { id: 'cashier', name: 'كاشير',  wage: 15, icon: '🧾',    desc: 'الخدمة تبقى أسرع ١٠٪' }
+    { id: 'cashier', name: 'كاشير',  wage: 15, icon: '🧾',    desc: 'الخدمة تبقى أسرع ١٠٪' },
+    { id: 'accountant', name: 'محاسب', wage: 30, icon: '🧮',  desc: 'بيلم الإيراد، بيدفع المصاريف، وبيقلل الهدر' }
   ];
   const ST_BY = {};
   STAFF.forEach((s) => { ST_BY[s.id] = s; });
@@ -91,7 +92,7 @@
     equip: { grill: 0, pots: 0, tables: 0, cashier: 0, decor: 0 },
     staff: { chef: false, waiter: false, cashier: false },
     branch: 'cairo', unlocked: ['cairo'], days: { cairo: 0 },
-    vaults: { cairo: 0 }, branchLvl: { cairo: 1 },
+    vaults: { cairo: 0 }, branchLvl: { cairo: 1 }, fin: { ledger: [] },
     setups: {}
   };
   const STARTER = { grill: 1, pots: 0, tables: 1, cashier: 1, decor: 0 };
@@ -175,9 +176,30 @@
   const seats = () => 2 + eqLvl('tables');
   const slots = () => 1 + (setupOf().staff.chef ? 1 : 0) + (setupOf().staff.waiter ? 1 : 0);
   const serviceTime = () => Math.max(1.4, 5.0 * (1 - 0.06 * (eqLvl('grill') + eqLvl('pots') + eqLvl('lentil'))) * (1 - 0.08 * eqLvl('cashier')) * (1 - (setupOf().staff.cashier ? 0.1 : 0)));
-  const arrivalGap = () => clamp(3.2 - S.rep * 0.012 - 0.06 * eqLvl('kettle'), 1.0, 3.2);
+  const arrivalGap = () => clamp((3.2 - S.rep * 0.012 - 0.06 * eqLvl('kettle')) / avgDemand(), 0.8, 3.6);
   const wages = () => STAFF.reduce((sum, s) => sum + (setupOf().staff[s.id] ? s.wage : 0), 0);
   const menu = () => DISHES.filter((d) => S.dishes[d.id].on && S.rep >= d.rep);
+
+  /* ---------- اقتصاد ---------- */
+  const EXPECTED_DISHES = 16;
+  const acctLvl = () => (setupOf().staff.accountant ? (setupOf().acctLvl || 1) : 0);
+  const wasteRate = () => (acctLvl() ? [0, 0.06, 0.04, 0.02][acctLvl()] : 0.09);
+  const overBase = () => {
+    const f = branch().price || 1;
+    return { elec: Math.round(26 * f), water: Math.round(10 * f), rent: Math.round(60 * f) };
+  };
+  const overhead = () => {
+    const b = overBase();
+    const d = 1 - 0.05 * acctLvl();
+    return { elec: Math.round(b.elec * d), water: Math.round(b.water * d), rent: b.rent };
+  };
+  const overTotal = () => { const o = overhead(); return o.elec + o.water + o.rent; };
+  const fairPrice = (d) => Math.round(d.cost * 2.6);
+  const priceRatio = (d) => S.dishes[d.id].price / fairPrice(d);
+  const demandFactor = (d) => clamp(1.35 - 0.35 * priceRatio(d), 0.55, 1.25);
+  const avgDemand = () => { const m = menu(); return m.length ? m.reduce((a, d) => a + demandFactor(d), 0) / m.length : 1; };
+  const netPerDish = (d) => Math.round(S.dishes[d.id].price - d.cost - (wages() + overTotal()) / EXPECTED_DISHES);
+  const priceTag = (d) => (priceRatio(d) > 1.15 ? 'سعر عالي · زباين أقل' : priceRatio(d) < 0.85 ? 'سعر منخفض · زباين أكتر' : 'سعر متوازن');
 
   /* ---------- عناصر ---------- */
   const el = {
@@ -185,12 +207,13 @@
     mapCoins: $('#map-coins'), mapGrid: $('#map-grid'), restBranch: $('#rest-branch'), vaultList: $('#vault-list'),
     startCoins: $('#start-coins'), startRep: $('#start-rep'), startDay: $('#start-day'),
     restCoins: $('#rest-coins'), sceneCap: $('#scene-cap'),
-    panes: { menu: $('#pane-menu'), staff: $('#pane-staff') },
+    panes: { menu: $('#pane-menu'), staff: $('#pane-staff'), accounts: $('#pane-accounts') },
     dayClock: $('#day-clock'), dayIncome: $('#day-income'), dayProgress: $('#day-progress'),
     dayServed: $('#day-served'), dayWalk: $('#day-walk'), dayRep: $('#day-rep'), dayFloor: $('#day-floor'),
     ovlReport: $('#ovl-report'), reportEmoji: $('#report-emoji'), reportDay: $('#report-day'),
     reportServed: $('#report-served'), reportIncome: $('#report-income'), reportCost: $('#report-cost'),
     reportWages: $('#report-wages'), reportProfit: $('#report-profit'), reportRep: $('#report-rep'),
+    reportWaste: $('#report-waste'), reportOver: $('#report-over'),
     ovlDialog: $('#ovl-dialog'), dlgTitle: $('#dlg-title'), dlgText: $('#dlg-text'), dlgOk: $('#dlg-ok'), dlgCancel: $('#dlg-cancel'),
     toast: $('#toast'), switchSound: $('#switch-sound')
   };
@@ -476,9 +499,9 @@
   function renderScene() {
     const g = document.getElementById('spots');
     if (!g) return;
-    const T = (x, y, txt, size, fill, weight) =>
+    const T = (x, y, txt, size, fill, stroke) =>
       '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="Cairo, sans-serif" font-size="' + size +
-      '" font-weight="' + (weight || 800) + '" fill="' + fill + '" stroke="#FFF7E8" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round">' + txt + '</text>';
+      '" font-weight="800" fill="' + fill + '" stroke="' + (stroke || '#FFF7E8') + '" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round">' + txt + '</text>';
     let html = '';
     SPOTS.forEach((sp) => {
       const isStaff = sp.kind === 'staff';
@@ -497,17 +520,17 @@
           const roles = ['waiter', 'cashier', 'chef'];
           for (let i = 0; i < lvl; i++) {
             const dx = (i - (lvl - 1) / 2) * 16;
-            fig += '<g transform="translate(' + dx + ',2) scale(.42)">' + personSvg(roles[i % roles.length]) + '</g>';
+            fig += '<g transform="translate(' + dx + ',2) scale(.42)"><g class="fx-helper" style="animation-delay:' + (i * 0.7) + 's">' + personSvg(roles[i % roles.length]) + '</g></g>';
           }
-          html += fig + T(0, -36, lvl + ' مساعد', 9, '#14513D');
+          html += fig + T(0, 28, lvl + ' مساعد', 9, '#14513D');
         } else if (role) {
           html += '<circle r="15" fill="rgba(255,253,247,.72)" stroke="#C9A98A" stroke-width="1.5" stroke-dasharray="4 3"/>' +
             T(0, 4, '+', 14, '#B39C88') +
-            T(0, -31, ST_BY[role].name, 9, '#14513D') +
-            T(0, -20, price + '+', 9.5, '#A8710F');
+            T(0, 28, ST_BY[role].name, 9, '#14513D') +
+            T(0, 39, price + '+', 9.5, '#A8710F');
         } else {
           html += '<circle r="15" fill="rgba(255,253,247,.72)" stroke="#C9A98A" stroke-width="1.5" stroke-dasharray="4 3"/>' +
-            T(0, 4, '✓', 13, '#1F5E4A') + T(0, -22, 'الفريق كامل', 9, '#14513D');
+            T(0, 4, '✓', 13, '#1F5E4A') + T(0, 28, 'الفريق كامل', 9, '#14513D');
         }
       } else if (lvl) {
         const steamy = (sp.id === 'pots' || sp.id === 'kettle' || sp.id === 'lentil' || sp.id === 'grill');
@@ -519,10 +542,10 @@
         }
         let pips = '';
         for (let i = 0; i < sp.max; i++) pips += '<circle cx="' + (-10 + i * 10) + '" cy="20" r="2.6" fill="' + (i < lvl ? '#A63A1B' : '#E0D0BB') + '"/>';
-        html += pips + T(0, 34, sp.name, 9, '#4A3626');
+        html += pips + (sp.y < 200 ? T(0, 32, sp.name, 9, '#FFE7C0', '#4A2710') : T(0, 34, sp.name, 9, '#4A3626'));
       } else {
         html += '<circle r="15" fill="rgba(255,253,247,.72)" stroke="#C9A98A" stroke-width="1.5" stroke-dasharray="4 3"/>' +
-          T(0, 4, '+', 14, '#B39C88') + T(0, 30, price + '+', 9.5, '#4A3626');
+          T(0, 4, '+', 14, '#B39C88') + (sp.y < 200 ? T(0, 30, price + '+', 9.5, '#FFE7C0', '#4A2710') : T(0, 30, price + '+', 9.5, '#4A3626'));
       }
       html += '</g>';
     });
@@ -574,6 +597,7 @@
     renderScene();
     renderMenu();
     renderStaff();
+    renderAccounts();
     $('#btn-day').textContent = 'شغّل اليوم ' + S.day;
   }
 
@@ -587,8 +611,8 @@
       card.className = 'mcard mcard--menu' + (locked ? ' is-locked' : '');
       card.innerHTML =
         '<div class="mcard__body"><div class="mcard__top"><b>' + d.name + '</b>' +
-        '<span class="mcard__lvl">' + (locked ? 'سمعة ' + d.rep : 'ربح ' + (st.price - d.cost) + ' جنيه') + '</span></div>' +
-        '<small>تكلفة ' + d.cost + ' جنيه</small>' +
+        '<span class="mcard__lvl">' + (locked ? 'سمعة ' + d.rep : 'صافي ' + netPerDish(d) + ' جنيه') + '</span></div>' +
+        '<small>تكلفة ' + d.cost + ' · بيع ' + st.price + ' · ' + (locked ? 'لسه مقفول' : priceTag(d)) + '</small>' +
         (locked ? '<small class="mcard__lock">يفتح لما السمعة توصل ' + d.rep + '</small>' :
           '<div class="price"><button class="step" data-d="-1">−</button><b>' + st.price + ' جنيه</b><button class="step" data-d="1">+</button></div>') +
         '</div>' +
@@ -610,24 +634,79 @@
 
   function renderStaff() {
     const wrap = el.panes.staff;
+    if (!wrap) return;
     wrap.innerHTML = '';
     STAFF.forEach((s) => {
       const hired = !!setupOf().staff[s.id];
+      const isAcct = s.id === 'accountant';
+      const lvl = isAcct ? (setupOf().acctLvl || 1) : 0;
+      const upCost = isAcct ? 90 * lvl : 0;
       const card = document.createElement('div');
       card.className = 'mcard' + (hired ? ' is-hired' : '');
+      const extra = isAcct && hired
+        ? '<small>مستوى ' + lvl + ' · هدر ' + Math.round(wasteRate() * 100) + '% · مصاريف أقل ' + (lvl * 5) + '%</small>'
+        : '<small>' + s.desc + '</small>';
       card.innerHTML =
         '<div class="mcard__body"><div class="mcard__top"><b>' + s.icon + ' ' + s.name + '</b>' +
-        '<span class="mcard__lvl">أجر ' + s.wage + ' / يوم</span></div><small>' + s.desc + '</small></div>' +
-        '<button class="buy' + (hired ? ' is-hired' : '') + '">' + (hired ? 'مسرّح' : 'وظّف') + '</button>';
-      card.querySelector('.buy').addEventListener('click', () => {
+        '<span class="mcard__lvl">أجر ' + s.wage + ' / يوم</span></div>' + extra + '</div>' +
+        '<div class="mcard__acts">' +
+        (isAcct && hired && lvl < 3 ? '<button class="buy buy--up">طوّر · ' + upCost + '</button>' : '') +
+        '<button class="buy' + (hired ? ' is-hired' : '') + '">' + (hired ? 'مسرّح' : 'وظّف') + '</button></div>';
+      card.querySelector('.buy:not(.buy--up)').addEventListener('click', () => {
         if (!hired && S.coins < s.wage * 2) { toast('محتاج على الأقل ' + (s.wage * 2) + ' جنيه في الخزنة'); Sound.bad(); return; }
         setupOf().staff[s.id] = !hired;
+        if (s.id === 'accountant' && !hired) setupOf().acctLvl = setupOf().acctLvl || 1;
         save(); Sound.tap();
         toast(hired ? s.name + ' اتسرّح' : s.name + ' اتوظّف 🤝');
         renderRest();
       });
+      const up = card.querySelector('.buy--up');
+      if (up) up.addEventListener('click', () => {
+        if (S.coins < upCost) { toast('محتاج ' + upCost + ' جنيه لتطوير المحاسب'); Sound.bad(); return; }
+        S.coins -= upCost;
+        setupOf().acctLvl = Math.min(3, lvl + 1);
+        save(); Sound.tap();
+        toast('المحاسب بقى مستوى ' + setupOf().acctLvl + ' 🧮');
+        renderRest();
+      });
       wrap.appendChild(card);
     });
+  }
+
+  function renderAccounts() {
+    const wrap = el.panes.accounts;
+    if (!wrap) return;
+    const lv = acctLvl();
+    const o = overhead();
+    const last = (S.fin && S.fin.ledger && S.fin.ledger[0]) || null;
+    const rows = last
+      ? [['دخل اليوم', last.income, 'up'], ['تكلفة مكونات', -last.cost], ['هدر', -last.waste], ['أجور', -last.wages],
+         ['كهربا ومايه وإيجار', -last.over]]
+      : [];
+    const rowHtml = rows.map((r) => '<div class="fin-row"><span>' + r[0] + '</span><b class="' + (r[1] >= 0 ? 'is-up' : '') + '">' + (r[1] >= 0 ? '+' : '−') + fmt(Math.abs(r[1])) + '</b></div>').join('');
+    const hist = (S.fin && S.fin.ledger ? S.fin.ledger.slice(0, 7) : []).map((x) =>
+      '<div class="fin-row fin-row--hist"><span>يوم ' + x.day + '</span><b class="' + (x.profit >= 0 ? 'is-up' : 'is-down') + '">' + (x.profit >= 0 ? '+' : '−') + fmt(Math.abs(x.profit)) + '</b></div>').join('');
+    wrap.innerHTML =
+      '<div class="fin-hero">' +
+        '<div><small>خزنة السلسلة</small><b>' + fmt(S.coins) + ' جنيه</b></div>' +
+        '<div><small>صافي آخر يوم</small><b class="' + (last && last.profit >= 0 ? 'is-up' : 'is-down') + '">' +
+          (last ? (last.profit >= 0 ? '+' : '−') + fmt(Math.abs(last.profit)) : '—') + '</b></div>' +
+      '</div>' +
+      '<div class="fin-acct' + (lv ? ' is-on' : '') + '">' +
+        '<b>🧮 المحاسب</b>' +
+        '<small>' + (lv ? 'مستوى ' + lv + ' · هدر ' + Math.round(wasteRate() * 100) + '% · بيوفر ' + (lv * 5) + '% من الكهربا والمايه' : 'مش متعيّن — الهدر ٩٪ والأرقام تقديرية') + '</small>' +
+      '</div>' +
+      '<div class="fin-block"><h4>كشف حساب ' + (last ? 'يوم ' + last.day : 'لسه مفيش يوم') + '</h4>' +
+        (last ? rowHtml + '<div class="fin-row fin-row--net"><span>صافي الربح</span><b class="' + (last.profit >= 0 ? 'is-up' : 'is-down') + '">' + (last.profit >= 0 ? '+' : '−') + fmt(Math.abs(last.profit)) + '</b></div>'
+              : '<p class="fin-empty">شغّل يوم واحد وهتلاقي الكشف هنا.</p>') +
+      '</div>' +
+      '<div class="fin-block"><h4>مصاريف ثابتة كل يوم</h4>' +
+        '<div class="fin-row"><span>كهربا</span><b>−' + o.elec + '</b></div>' +
+        '<div class="fin-row"><span>مايه</span><b>−' + o.water + '</b></div>' +
+        '<div class="fin-row"><span>إيجار</span><b>−' + o.rent + '</b></div>' +
+        '<div class="fin-row fin-row--net"><span>الإجمالي</span><b>−' + overTotal() + '</b></div>' +
+      '</div>' +
+      (hist ? '<div class="fin-block"><h4>آخر الأيام</h4>' + hist + '</div>' : '');
   }
 
   function renderSettings() {
@@ -712,7 +791,8 @@
     D.served++;
     D.income += Math.round(S.dishes[c.dish.id].price * branch().price);
     D.cost += c.dish.cost;
-    S.rep = clamp(S.rep + 0.6, 0, 100);
+    const pr = priceRatio(c.dish);
+    S.rep = clamp(S.rep + (pr > 1.2 ? 0.25 : pr < 0.85 ? 0.85 : 0.6), 0, 100);
     el.dayServed.textContent = D.served;
     el.dayIncome.textContent = fmt(D.income);
     el.dayRep.textContent = Math.round(S.rep);
@@ -750,8 +830,13 @@
     if (!D.running) return;
     D.running = false;
     const w = wages();
-    const profit = D.income - D.cost - w;
+    const waste = D.cost > 0 ? Math.max(1, Math.round(D.cost * wasteRate())) : 0;
+    const over = overTotal();
+    const profit = D.income - D.cost - waste - w - over;
     S.coins += profit;
+    if (!S.fin || !Array.isArray(S.fin.ledger)) S.fin = { ledger: [] };
+    S.fin.ledger.unshift({ day: S.day - 1, branch: S.branch, income: D.income, cost: D.cost, waste: waste, wages: w, over: over, profit: profit });
+    S.fin.ledger = S.fin.ledger.slice(0, 21);
     const decorBonus = eqLvl('decor');
     S.rep = clamp(S.rep + decorBonus, 0, 100);
     S.day += 1;
@@ -763,7 +848,9 @@
     el.reportIncome.textContent = fmt(D.income);
     el.reportCost.textContent = fmt(D.cost);
     el.reportWages.textContent = fmt(w);
-    el.reportProfit.textContent = (profit >= 0 ? '+' : '') + fmt(profit);
+    if (el.reportWaste) el.reportWaste.textContent = fmt(waste);
+    if (el.reportOver) el.reportOver.textContent = fmt(over);
+    el.reportProfit.textContent = (profit >= 0 ? '+' : '') + fmt(profit) + ' جنيه';
     el.reportProfit.style.color = profit >= 0 ? 'var(--mint)' : 'var(--danger)';
     el.reportRep.textContent = (Math.round(S.rep - D.repStart) >= 0 ? '+' : '') + Math.round(S.rep - D.repStart);
     el.reportEmoji.textContent = profit >= 0 ? '🎉' : '😬';
@@ -817,7 +904,7 @@
 
   function renderChef() {
     const g = document.getElementById('chef');
-    if (g) g.innerHTML = personSvg('chef');
+    if (g) g.innerHTML = '<g class="fx-bob">' + personSvg('chef') + '</g>';
   }
 
   function boot() {
