@@ -220,7 +220,6 @@
 
   let current = 'start';
   function showScreen(name) {
-    if (window.Scene3D && window.Scene3D.setActive) { try { window.Scene3D.setActive(name === 'rest'); } catch (e) {} }
     Object.keys(el.screens).forEach((k) => el.screens[k].classList.toggle('is-active', k === name));
     current = name;
     if (name === 'start') renderStart();
@@ -556,40 +555,7 @@
     });
     const capEl = el.sceneCap;
     if (capEl) capEl.textContent = seats() + ' كرسي · ' + slots() + ' خدمة · ' + staffCount() + ' مساعد';
-    sync3d();
   }
-
-  function sync3d() {
-    if (!window.Scene3D || !window.Scene3D.sync) return;
-    try {
-      window.Scene3D.sync({
-        spots: SPOTS.map((sp) => ({
-          id: sp.id,
-          lvl: sp.kind === 'staff' ? 0 : eqLvl(sp.id),
-          isStaff: sp.kind === 'staff',
-          staffCount: sp.kind === 'staff' ? staffCount() : 0
-        }))
-      });
-    } catch (e) {}
-  }
-
-  function init3d() {
-    const cv = document.getElementById('scene3d');
-    if (!cv || !window.Scene3D || !window.Scene3D.init) return;
-    try {
-      window.Scene3D.init(cv);
-      window.Scene3D.setTapHandler(tapSpot);
-      window.Scene3D.setGfx(S.gfx !== 'normal');
-      const sc = document.getElementById('scene');
-      if (sc) sc.classList.add('is-3d');
-      sync3d();
-    } catch (e) {
-      const sc = document.getElementById('scene');
-      if (sc) sc.classList.remove('is-3d');
-    }
-  }
-  window.addEventListener('scene3d-ready', init3d);
-  window.addEventListener('resize', () => { if (window.Scene3D && window.Scene3D.sync) sync3d(); });
 
   function tapSpot(id) {
     const sp = SPOT_BY[id];
@@ -753,7 +719,6 @@
     const high = S.gfx !== 'normal';
     document.body.classList.toggle('gfx-high', high);
     document.body.classList.toggle('gfx-normal', !high);
-    if (window.Scene3D && window.Scene3D.setGfx) { try { window.Scene3D.setGfx(high); } catch (e) {} }
   }
 
   /* ---------- اليوم ---------- */

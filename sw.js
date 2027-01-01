@@ -1,17 +1,11 @@
 /* مطعمي — service worker */
-const VERSION = 'koshary-v15';
+const VERSION = 'koshary-v12';
 const CORE = [
   './',
   './index.html',
   './privacy.html',
   './styles.css',
   './app.js',
-  './scene3d.js',
-  './models/GLTFLoader.js',
-  './models/BufferGeometryUtils.js',
-  './models/SkeletonUtils.js',
-  './models/Xbot.glb',
-  './three.module.min.js',
   './manifest.webmanifest',
   './Cairo-arabic.woff2',
   './Cairo-latin.woff2',
