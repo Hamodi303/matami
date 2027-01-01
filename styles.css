@@ -608,3 +608,23 @@ html[dir="rtl"] .track__fill{left:auto;right:0}
 .cust small{font-size:9px;font-weight:800;color:var(--muted)}
 .cust i{display:block;height:3px;width:100%;background:var(--brand-2);border-radius:99px;margin-top:3px;transition:width .2s linear}
 .day__floor{position:relative}
+
+/* ---------- خريطة الفروع ---------- */
+.map{direction:ltr;display:grid;grid-template-columns:repeat(8,1fr);gap:5px;background:linear-gradient(180deg,#F7EBD6,#EFE0C6);border:1px solid var(--line);border-radius:20px;padding:10px}
+.gov{
+  direction:rtl;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  border-radius:11px;padding:6px 3px;background:#FFFDF7;border:1px solid var(--line);
+  font-size:9px;font-weight:800;color:var(--ink-2);text-align:center;line-height:1.25;
+  box-shadow:0 2px 6px rgba(80,40,15,.06);min-height:46px;
+}
+.gov b{font-size:9.5px}
+.gov small{font-size:7.5px;font-weight:700;color:var(--muted)}
+.gov.is-locked{background:#F3E9D8;color:#B39C88}
+.gov.is-locked b{color:#A08B75}
+.gov.is-open{background:#FFF6E4;border-color:#E9D3AE}
+.gov.is-cur{background:linear-gradient(160deg,#D99A2B,#A63A1B);color:#fff;border-color:#8E2A12;box-shadow:0 6px 14px rgba(166,58,27,.3)}
+.gov.is-cur small{color:#FFE9C9}
+.gov.is-done{background:#EAF6EF;border-color:#BFE0CF;color:#1F5E4A}
+.gov.is-done small{color:#3E8663}
+.gov.can-unlock{box-shadow:0 0 0 2px var(--brand-2), 0 6px 14px rgba(217,154,43,.25);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}

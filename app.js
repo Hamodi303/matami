@@ -32,6 +32,40 @@
   const ST_BY = {};
   STAFF.forEach((s) => { ST_BY[s.id] = s; });
 
+
+  const GOVS = [
+    { id: 'alex', name: 'الإسكندرية', col: 1, row: 1, cost: 900, days: 3, price: 1.15, cust: 1.15 },
+    { id: 'beheira', name: 'البحيرة', col: 2, row: 1, cost: 500, days: 2, price: 1.02, cust: 1.0 },
+    { id: 'kafr', name: 'كفر الشيخ', col: 3, row: 1, cost: 520, days: 2, price: 1.02, cust: 1.0 },
+    { id: 'dakahlia', name: 'الدقهلية', col: 4, row: 1, cost: 560, days: 2, price: 1.05, cust: 1.05 },
+    { id: 'damietta', name: 'دمياط', col: 5, row: 1, cost: 600, days: 2, price: 1.05, cust: 1.02 },
+    { id: 'portsaid', name: 'بورسعيد', col: 6, row: 1, cost: 650, days: 2, price: 1.1, cust: 1.05 },
+    { id: 'matrouh', name: 'مطروح', col: 0, row: 2, cost: 700, days: 3, price: 1.08, cust: 0.9 },
+    { id: 'gharbia', name: 'الغربية', col: 3, row: 2, cost: 540, days: 2, price: 1.05, cust: 1.02 },
+    { id: 'monufia', name: 'المنوفية', col: 4, row: 2, cost: 520, days: 2, price: 1.05, cust: 1.02 },
+    { id: 'sharkia', name: 'الشرقية', col: 5, row: 2, cost: 560, days: 2, price: 1.05, cust: 1.05 },
+    { id: 'nsinai', name: 'شمال سيناء', col: 7, row: 2, cost: 750, days: 3, price: 1.1, cust: 0.85 },
+    { id: 'giza', name: 'الجيزة', col: 2, row: 3, cost: 600, days: 3, price: 1.12, cust: 1.12 },
+    { id: 'cairo', name: 'القاهرة', col: 3, row: 3, cost: 0, days: 3, price: 1.2, cust: 1.25 },
+    { id: 'qalyubia', name: 'القليوبية', col: 4, row: 3, cost: 540, days: 2, price: 1.05, cust: 1.05 },
+    { id: 'ismailia', name: 'الإسماعيلية', col: 6, row: 3, cost: 620, days: 2, price: 1.05, cust: 0.95 },
+    { id: 'ssinai', name: 'جنوب سيناء', col: 7, row: 3, cost: 850, days: 3, price: 1.15, cust: 0.85 },
+    { id: 'fayoum', name: 'الفيوم', col: 2, row: 4, cost: 480, days: 2, price: 1.0, cust: 0.95 },
+    { id: 'benisuef', name: 'بني سويف', col: 3, row: 4, cost: 500, days: 2, price: 1.0, cust: 0.95 },
+    { id: 'suez', name: 'السويس', col: 5, row: 4, cost: 600, days: 2, price: 1.05, cust: 0.95 },
+    { id: 'minya', name: 'المنيا', col: 3, row: 5, cost: 480, days: 2, price: 0.98, cust: 0.95 },
+    { id: 'asyut', name: 'أسيوط', col: 3, row: 6, cost: 460, days: 2, price: 0.98, cust: 0.9 },
+    { id: 'redsea', name: 'البحر الأحمر', col: 6, row: 5, cost: 800, days: 3, price: 1.15, cust: 0.85 },
+    { id: 'sohag', name: 'سوهاج', col: 4, row: 6, cost: 440, days: 2, price: 0.96, cust: 0.9 },
+    { id: 'qena', name: 'قنا', col: 5, row: 7, cost: 420, days: 2, price: 0.95, cust: 0.85 },
+    { id: 'luxor', name: 'الأقصر', col: 4, row: 7, cost: 440, days: 2, price: 0.98, cust: 0.85 },
+    { id: 'aswan', name: 'أسوان', col: 4, row: 8, cost: 420, days: 2, price: 0.95, cust: 0.8 },
+    { id: 'newvalley', name: 'الوادي الجديد', col: 1, row: 6, cost: 380, days: 2, price: 0.9, cust: 0.7 }
+  ];
+  const GOV_BY = {};
+  GOVS.forEach((g) => { GOV_BY[g.id] = g; });
+  const ROUTE = ['cairo', 'giza', 'qalyubia', 'gharbia', 'monufia', 'dakahlia', 'alex', 'beheira', 'kafr', 'damietta', 'portsaid', 'sharkia', 'ismailia', 'suez', 'fayoum', 'benisuef', 'minya', 'asyut', 'sohag', 'qena', 'luxor', 'aswan', 'redsea', 'ssinai', 'nsinai', 'matrouh', 'newvalley'];
+
   const DAY_SECONDS = 50;
   const SAVE_KEY = 'koshary.save.v3';
 
@@ -43,7 +77,8 @@
       ricepud: { on: false, price: 26 }, basbousa: { on: false, price: 30 }
     },
     equip: { grill: 0, pots: 0, tables: 0, cashier: 0, decor: 0 },
-    staff: { chef: false, waiter: false, cashier: false }
+    staff: { chef: false, waiter: false, cashier: false },
+    branch: 'cairo', unlocked: ['cairo'], days: { cairo: 0 }
   };
 
   const $ = (s) => document.querySelector(s);
@@ -60,7 +95,9 @@
       return Object.assign(base, p, {
         dishes: Object.assign({}, base.dishes, p.dishes || {}),
         equip: Object.assign({}, base.equip, p.equip || {}),
-        staff: Object.assign({}, base.staff, p.staff || {})
+        staff: Object.assign({}, base.staff, p.staff || {}),
+        days: Object.assign({}, base.days, p.days || {}),
+        unlocked: Array.isArray(p.unlocked) && p.unlocked.length ? p.unlocked : base.unlocked
       });
     } catch (e) { return base; }
   }
@@ -106,7 +143,8 @@
 
   /* ---------- عناصر ---------- */
   const el = {
-    screens: { start: $('#screen-start'), rest: $('#screen-rest'), day: $('#screen-day'), settings: $('#screen-settings') },
+    screens: { start: $('#screen-start'), rest: $('#screen-rest'), day: $('#screen-day'), map: $('#screen-map'), settings: $('#screen-settings') },
+    mapCoins: $('#map-coins'), mapGrid: $('#map-grid'), restBranch: $('#rest-branch'),
     startCoins: $('#start-coins'), startRep: $('#start-rep'), startDay: $('#start-day'),
     restCoins: $('#rest-coins'), sceneCap: $('#scene-cap'),
     panes: { equip: $('#pane-equip'), menu: $('#pane-menu'), staff: $('#pane-staff') },
@@ -125,7 +163,53 @@
     current = name;
     if (name === 'start') renderStart();
     if (name === 'rest') renderRest();
+    if (name === 'map') renderMap();
     if (name === 'settings') renderSettings();
+  }
+
+  /* ---------- الفروع ---------- */
+  const branch = () => GOV_BY[S.branch] || GOV_BY.cairo;
+  const isDone = (id) => (S.days[id] || 0) >= (GOV_BY[id] ? GOV_BY[id].days : 2);
+  const prevOf = (id) => { const i = ROUTE.indexOf(id); return i > 0 ? ROUTE[i - 1] : null; };
+  const isUnlocked = (id) => S.unlocked.indexOf(id) !== -1;
+  const canUnlock = (id) => {
+    const g = GOV_BY[id];
+    const prev = prevOf(id);
+    return !!g && !isUnlocked(id) && !!prev && isDone(prev) && S.coins >= g.cost;
+  };
+
+  function renderMap() {
+    el.mapCoins.textContent = fmt(S.coins);
+    el.mapGrid.innerHTML = '';
+    GOVS.forEach((g) => {
+      const unlocked = isUnlocked(g.id);
+      const done = isDone(g.id);
+      const cur = S.branch === g.id;
+      const prev = prevOf(g.id);
+      const prevDone = !prev || isDone(prev);
+      const card = document.createElement('button');
+      card.className = 'gov' + (cur ? ' is-cur' : '') + (done ? ' is-done' : '') +
+        (unlocked ? ' is-open' : ' is-locked') + (canUnlock(g.id) ? ' can-unlock' : '');
+      card.style.gridColumn = (g.col + 1);
+      card.style.gridRow = (g.row + 1);
+      let sub;
+      if (cur) sub = 'الفرع الحالي · ' + (S.days[g.id] || 0) + '/' + g.days + ' أيام';
+      else if (done) sub = 'خلصت ✓';
+      else if (unlocked) sub = 'مفتوح · ' + (S.days[g.id] || 0) + '/' + g.days;
+      else if (!prevDone) sub = 'محتاج تخلّص ' + GOV_BY[prev].name;
+      else if (S.coins < g.cost) sub = 'محتاج ' + (g.cost - S.coins) + ' جنيه كمان';
+      else sub = 'جاهز يفتح · ' + g.cost + ' جنيه';
+      card.innerHTML = '<b>' + g.name + '</b><small>' + sub + '</small>';
+      card.addEventListener('click', () => {
+        if (unlocked) { S.branch = g.id; save(); renderMap(); toast('بقيت في ' + g.name); return; }
+        if (!prevDone) { toast('لازم تخلّص ' + GOV_BY[prev].name + ' الأول'); return; }
+        if (S.coins < g.cost) { toast('محتاج ' + (g.cost - S.coins) + ' جنيه كمان'); return; }
+        S.coins -= g.cost; S.unlocked.push(g.id); S.branch = g.id; S.days[g.id] = 0;
+        save(); Sound.win(); renderMap(); renderStart();
+        toast('فتحت فرع ' + g.name + ' 🎉');
+      });
+      el.mapGrid.appendChild(card);
+    });
   }
 
   function renderStart() {
@@ -185,6 +269,7 @@
 
   function renderRest() {
     el.restCoins.textContent = fmt(S.coins);
+    if (el.restBranch) el.restBranch.textContent = branch().name + ' · ' + (S.days[S.branch] || 0) + '/' + branch().days;
     renderScene();
     renderEquip();
     renderMenu();
@@ -311,7 +396,7 @@
 
     D.timer -= dt;
     if (D.timer <= 0) {
-      D.timer = arrivalGap() * (0.75 + Math.random() * 0.5);
+      D.timer = (arrivalGap() / branch().cust) * (0.75 + Math.random() * 0.5);
       arrival();
     }
     for (const c of D.active.slice()) {
@@ -341,7 +426,7 @@
   function serve(c) {
     D.active = D.active.filter((x) => x !== c);
     D.served++;
-    D.income += S.dishes[c.dish.id].price;
+    D.income += Math.round(S.dishes[c.dish.id].price * branch().price);
     D.cost += c.dish.cost;
     S.rep = clamp(S.rep + 0.6, 0, 100);
     el.dayServed.textContent = D.served;
@@ -380,6 +465,7 @@
     const decorBonus = eqLvl('decor');
     S.rep = clamp(S.rep + decorBonus, 0, 100);
     S.day += 1;
+    S.days[S.branch] = (S.days[S.branch] || 0) + 1;
     save();
     el.reportDay.textContent = S.day - 1;
     el.reportServed.textContent = D.served;

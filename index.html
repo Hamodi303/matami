@@ -45,6 +45,7 @@
 
       <button class="btn btn--primary btn--xl" id="btn-open">افتح المطعم</button>
       <div class="start__links">
+        <button class="link-btn" data-open="map">🗺️ فروع مصر</button>
         <button class="link-btn" data-open="settings">⚙️ الإعدادات</button>
       </div>
       <p class="start__note">شغالة من غير نت · ثبّتها على الشاشة الرئيسية</p>
@@ -55,7 +56,7 @@
   <section class="screen screen--panel" id="screen-rest">
     <header class="panel__head">
       <button class="icon-btn" data-back aria-label="رجوع">→</button>
-      <h2>المطعم</h2>
+      <h2>المطعم <small id="rest-branch" style="font-size:11px;color:var(--muted);font-weight:700">القاهرة</small></h2>
       <div class="pill pill--coins pill--sm"><span aria-hidden="true">💰</span><b id="rest-coins">0</b></div>
     </header>
     <div class="panel__body">
@@ -112,6 +113,19 @@
     </div>
     <div class="day__floor" id="day-floor"></div>
     <button class="link-btn link-btn--muted" id="btn-end-day">اقفل اليوم بدري</button>
+  </section>
+
+  <!-- ============ MAP ============ -->
+  <section class="screen screen--panel" id="screen-map">
+    <header class="panel__head">
+      <button class="icon-btn" data-back aria-label="رجوع">→</button>
+      <h2>فروع مصر</h2>
+      <div class="pill pill--coins pill--sm"><span aria-hidden="true">💰</span><b id="map-coins">0</b></div>
+    </header>
+    <div class="panel__body">
+      <p class="panel__lead">كل محافظة بتفتح لما تكسب فلوس كفاية <b>وتخلّص اللي قبلها</b>. الفرع اللي بتلعبه هو اللي بيعلّم عليه.</p>
+      <div class="map" id="map-grid"></div>
+    </div>
   </section>
 
   <!-- ============ SETTINGS ============ -->
