@@ -1,4 +1,6 @@
-import * as THREE from './three.module.min.js';
+import * as THREE from 'three';
+import { GLTFLoader } from './models/GLTFLoader.js';
+import { clone as skeletonClone } from './models/SkeletonUtils.js';
 
 const SPOT_LAYOUT = {
   lentil:  { x: -2.6, y: 1.06, z: -1.2, kind: 'counter' },
@@ -6,13 +8,23 @@ const SPOT_LAYOUT = {
   pots:    { x:  0.0, y: 1.06, z: -1.2, kind: 'counter' },
   kettle:  { x:  1.3, y: 1.06, z: -1.2, kind: 'counter' },
   cashier: { x:  2.6, y: 1.06, z: -1.2, kind: 'counter' },
-  tables:  { x: -2.4, y: 0,    z:  1.5, kind: 'floor' },
-  staff:   { x:  0.2, y: 0,    z:  1.7, kind: 'floor' }
+  tables:  { x: -2.4, y: 0,    z:  1.9, kind: 'floor' },
+  staff:   { x:  0.3, y: 0,    z:  0.35, kind: 'floor' }
 };
 
 let renderer, scene, camera, raycaster, pointer, clock, active = true, high = true;
+const cam = { theta: 0.72, phi: 0.62, radius: 16.6, target: new THREE.Vector3(0, 0.7, -0.9), locked: false };
+const PLAY_VIEW = { theta: 0.72, phi: 0.62, radius: 16.6 };
+const PRESETS = {
+  play:   { theta: 0.72, phi: 0.62, radius: 16.6 },
+  front:  { theta: 0.0,  phi: 0.44, radius: 15.0 },
+  side:   { theta: 1.35, phi: 0.5,  radius: 15.5 },
+  top:    { theta: 0.6,  phi: 1.02, radius: 17.0 }
+};
+let dragState = null;
 let canvasEl = null, spotObjects = {}, hitList = [], onTap = null, raf = 0;
 let chef = null, helpers = [], steamPuffs = [], running = false;
+let charTemplate = null, charLoading = false, mixers = [], customers = [], customerTimer = 4, charScale = 1;
 
 const COL = {
   wall: 0xF6DFB4, wallLow: 0xC98B52, floorA: 0xC9A26E, floorB: 0xB8905C,
@@ -208,6 +220,132 @@ function makePerson(opts) {
   return g;
 }
 
+function tintClone(src, colorHex) {
+  const g = skeletonClone(src);
+  g.traverse((o) => {
+    if (o.isMesh) {
+      o.castShadow = true;
+      o.receiveShadow = false;
+      if (o.material) {
+        const m = Array.isArray(o.material) ? o.material.map((x) => x.clone()) : o.material.clone();
+        const apply = (mm) => { if (mm.color) mm.color = new THREE.Color(colorHex); mm.roughness = Math.min(1, (mm.roughness || 0.6)); };
+        Array.isArray(m) ? m.forEach(apply) : apply(m);
+        o.material = m;
+      }
+    }
+  });
+  return g;
+}
+
+function makeCharacter(colorHex, opts) {
+  const o = opts || {};
+  const g = new THREE.Group();
+  const body = tintClone(charTemplate.scene, colorHex);
+  const rawH = (charTemplate && charTemplate.rawH) || 1.8;
+  const k = (o.height || 1.7) / rawH;
+  body.scale.setScalar(k);
+  body.position.y = -((charTemplate && charTemplate.minY) || 0) * k;
+  g.add(body);
+  const mixer = new THREE.AnimationMixer(body);
+  const actions = {};
+  charTemplate.animations.forEach((clip) => {
+    const a = mixer.clipAction(clip);
+    actions[clip.name] = a;
+  });
+  const idle = actions.idle || actions.Idle || actions['sitting'] || Object.values(actions)[0];
+  const walk = actions.walk || actions.Walking || actions.run || idle;
+  if (idle) { idle.play(); idle.setEffectiveWeight(1); }
+  g.userData = { mixer, actions, idle, walk, body };
+  mixers.push(mixer);
+  return g;
+}
+
+function setAnim(char, which) {
+  const u = char.userData;
+  if (!u || !u.idle || !u.walk) return;
+  const want = which === 'walk' ? u.walk : u.idle;
+  const other = which === 'walk' ? u.idle : u.walk;
+  if (want === other) return;
+  if (want.isRunning() && want.getEffectiveWeight() > 0.9) return;
+  want.reset().fadeIn(0.18).play();
+  if (other && other.isRunning()) other.fadeOut(0.18);
+}
+
+function loadCharacters(cb) {
+  if (charTemplate || charLoading) { if (charTemplate && cb) cb(); return; }
+  charLoading = true;
+  const loader = new GLTFLoader();
+  loader.load('./models/Xbot.glb', (gltf) => {
+    const box = new THREE.Box3().setFromObject(gltf.scene);
+    const rawH = Math.max(0.001, box.max.y - box.min.y);
+    charTemplate = { scene: gltf.scene, animations: gltf.animations || [], rawH, minY: box.min.y };
+    charLoading = false;
+    if (cb) cb();
+  }, undefined, () => { charLoading = false; });
+}
+
+const CUSTOMER_PATH = [
+  new THREE.Vector3(-5.6, 0, 2.8),
+  new THREE.Vector3(-1.2, 0, 1.9),
+  new THREE.Vector3(-2.4, 0, 2.3),
+  new THREE.Vector3(-5.6, 0, 2.8)
+];
+
+function spawnCustomer() {
+  if (!charTemplate) return;
+  const tints = [0xE2A76F, 0xC98B5E, 0xF0C79B, 0xB9784A, 0xD9A06B];
+  const c = makeCharacter(tints[Math.floor(Math.random() * tints.length)], { height: 1.55 });
+  const off = (customers.length % 3) * 0.62;
+  c.position.copy(CUSTOMER_PATH[0]).setZ(CUSTOMER_PATH[0].z + off);
+  c.userData.path = CUSTOMER_PATH.map((v) => v.clone().setZ(v.z + off));
+  c.userData.leg = 0;
+  c.userData.wait = 0;
+  c.userData.state = 'walk';
+  setAnim(c, 'walk');
+  scene.add(c);
+  customers.push(c);
+}
+
+function updateCustomers(dt) {
+  if (!charTemplate) return;
+  customerTimer -= dt;
+  if (customerTimer <= 0 && customers.length < 3) {
+    spawnCustomer();
+    customerTimer = 6 + Math.random() * 5;
+  }
+  customers.forEach((c) => {
+    const u = c.userData;
+    if (u.wait > 0) {
+      u.wait -= dt;
+      setAnim(c, 'idle');
+      return;
+    }
+    const target = u.path[u.leg];
+    const dir = new THREE.Vector3().subVectors(target, c.position);
+    dir.y = 0;
+    const dist = dir.length();
+    if (dist < 0.08) {
+      u.leg++;
+      if (u.leg >= u.path.length) { u.done = true; return; }
+      u.wait = 1.2 + Math.random() * 1.4;
+      setAnim(c, 'idle');
+      return;
+    }
+    dir.normalize();
+    const speed = 0.85;
+    c.position.addScaledVector(dir, Math.min(speed * dt, dist));
+    c.rotation.y = Math.atan2(dir.x, dir.z);
+    setAnim(c, 'walk');
+  });
+  customers = customers.filter((c) => {
+    if (!c.done) return true;
+    scene.remove(c);
+    const i = mixers.indexOf(c.userData.mixer);
+    if (i >= 0) mixers.splice(i, 1);
+    return false;
+  });
+}
+
 function buildDevice(id, lvl) {
   const g = new THREE.Group();
   const steel = metalMat(0xDCE3EA);
@@ -321,8 +459,7 @@ function init(canvas, opts) {
   } catch (e) {}
 
   camera = new THREE.PerspectiveCamera(34, 1, 0.1, 60);
-  camera.position.set(7.4, 6.2, 8.6);
-  camera.lookAt(0, 1.0, -0.6);
+  applyCamera();
 
   scene.add(new THREE.HemisphereLight(0xFFF3D8, 0x8B5E3C, 0.5));
   const dir = new THREE.DirectionalLight(0xFFE3B0, 1.25);
@@ -336,16 +473,30 @@ function init(canvas, opts) {
 
   buildRoom();
 
-  chef = makePerson({ hat: 'chef', apron: COL.brand });
-  chef.position.set(2.6, 0, 1.9);
-  chef.rotation.y = -0.5;
-  scene.add(chef);
+  loadCharacters(() => {
+    chef = makeCharacter(0xFFFDF7, { height: 1.75 });
+    chef.position.set(2.6, 0, 1.9);
+    chef.rotation.y = -0.6;
+    scene.add(chef);
+    if (chef.userData.actions.agree) { /* spare clip */ }
+    Object.keys(spotObjects).forEach((k) => { spotObjects[k].staffCount = -1; });
+    if (typeof syncLast === 'function') syncLast();
+  });
 
   raycaster = new THREE.Raycaster();
   pointer = new THREE.Vector2();
   clock = new THREE.Clock();
 
   canvas.addEventListener('pointerdown', onPointerDown);
+  canvas.addEventListener('pointermove', onPointerMove);
+  canvas.addEventListener('pointerup', onPointerUp);
+  canvas.addEventListener('pointercancel', onPointerUp);
+  canvas.addEventListener('wheel', (e) => {
+    if (cam.locked) return;
+    e.preventDefault();
+    cam.radius = clampNum(cam.radius + (e.deltaY > 0 ? 0.6 : -0.6), 6, 20);
+    applyCamera();
+  }, { passive: false });
 
   resize();
   window.addEventListener('resize', resize);
@@ -353,7 +504,58 @@ function init(canvas, opts) {
   return true;
 }
 
+function clampNum(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+function applyCamera() {
+  if (!camera) return;
+  const r = cam.radius;
+  const x = cam.target.x + r * Math.sin(cam.phi) * Math.sin(cam.theta);
+  const y = cam.target.y + r * Math.cos(cam.phi);
+  const z = cam.target.z + r * Math.sin(cam.phi) * Math.cos(cam.theta);
+  camera.position.set(x, y, z);
+  camera.lookAt(cam.target);
+}
+
 function onPointerDown(ev) {
+  if (ev.pointerType === 'touch') {
+    pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+  }
+  dragState = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: 0, multi: pointers.size > 1 };
+}
+
+const pointers = new Map();
+
+function onPointerMove(ev) {
+  if (pointers.has(ev.pointerId)) pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+  if (!dragState || dragState.id !== ev.pointerId) return;
+  const dx = ev.clientX - dragState.x;
+  const dy = ev.clientY - dragState.y;
+  dragState.moved += Math.abs(dx) + Math.abs(dy);
+  dragState.x = ev.clientX;
+  dragState.y = ev.clientY;
+  if (cam.locked) return;
+  if (pointers.size >= 2) {
+    const pts = Array.from(pointers.values());
+    const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    if (dragState.pinch) {
+      const delta = (dragState.pinch - d) * 0.02;
+      cam.radius = clampNum(cam.radius + delta, 6, 20);
+      applyCamera();
+    }
+    dragState.pinch = d;
+    return;
+  }
+  cam.theta -= dx * 0.006;
+  cam.phi = clampNum(cam.phi - dy * 0.005, 0.18, 1.15);
+  applyCamera();
+}
+
+function onPointerUp(ev) {
+  if (pointers.has(ev.pointerId)) pointers.delete(ev.pointerId);
+  if (!dragState || dragState.id !== ev.pointerId) return;
+  const wasTap = dragState.moved < 7 && !dragState.multi;
+  dragState = null;
+  if (!wasTap) return;
   const r = canvasEl.getBoundingClientRect();
   pointer.x = ((ev.clientX - r.left) / r.width) * 2 - 1;
   pointer.y = -((ev.clientY - r.top) / r.height) * 2 + 1;
@@ -365,8 +567,27 @@ function onPointerDown(ev) {
   if (o && onTap) onTap(o.userData.spotId);
 }
 
+function setCamera(patch) {
+  Object.assign(cam, patch);
+  applyCamera();
+}
+
+function setPreset(name) {
+  const p = PRESETS[name] || PRESETS.play;
+  cam.theta = p.theta; cam.phi = p.phi; cam.radius = p.radius;
+  applyCamera();
+}
+
+function setLock(v) { cam.locked = !!v; }
+
+function getCamera() {
+  return { theta: cam.theta, phi: cam.phi, radius: cam.radius, locked: cam.locked };
+}
+
+let syncLast = null;
 function sync(state) {
   if (!scene) return;
+  syncLast = state;
   const spots = state.spots || [];
   spots.forEach((sp) => {
     const layout = SPOT_LAYOUT[sp.id];
@@ -404,12 +625,19 @@ function sync(state) {
       if (entry.staffCount !== want) {
         entry.people.forEach((p) => entry.group.remove(p));
         entry.people = [];
+        const tints = [0x2F8467, 0x3C86A8, 0xA63A1B];
         for (let i = 0; i < want; i++) {
-          const roles = [{ apron: COL.green, hat: 'cap', hatColor: COL.green }, { apron: 0x2F6F8F, hat: 'cap', hatColor: 0x2F6F8F }, { apron: COL.brand, hat: 'chef' }];
-          const person = makePerson(roles[i % roles.length]);
-          person.position.set((i - (want - 1) / 2) * 0.62, 0, 0);
+          let person;
+          if (charTemplate) {
+            person = makeCharacter(tints[i % tints.length], { height: 1.62 });
+            person.userData.spotLocal = true;
+            person.userData.phase = i * 1.3;
+          } else {
+            person = makePerson({ hat: i === 2 ? 'chef' : 'cap', hatColor: COL.green, apron: tints[i % tints.length] });
+            person.scale.setScalar(0.92);
+          }
+          person.position.set((i - (want - 1) / 2) * 0.56, 0, 0);
           person.rotation.y = -0.35;
-          person.userData.walkPhase = i * 1.3;
           entry.group.add(person);
           entry.people.push(person);
         }
@@ -425,10 +653,11 @@ function animate() {
   raf = requestAnimationFrame(animate);
   if (!renderer || !active) return;
   const t = clock.getElapsedTime();
-  if (chef) {
-    chef.position.y = Math.sin(t * 1.6) * 0.02;
-    chef.userData.armL.rotation.z = 0.18 + Math.sin(t * 1.6) * 0.06;
-    chef.userData.armR.rotation.z = -0.18 - Math.sin(t * 1.6) * 0.06;
+  const dt = Math.min(0.05, clock.getDelta ? 0.033 : 0.033);
+  mixers.forEach((m) => m.update(0.016));
+  updateCustomers(0.016);
+  if (chef && chef.userData.actions && chef.userData.actions.agree) {
+    chef.position.y = Math.abs(Math.sin(t * 1.1)) * 0.015;
   }
   Object.keys(spotObjects).forEach((k) => {
     const e = spotObjects[k];
@@ -450,8 +679,12 @@ function animate() {
       if (p >= 1) { e.device.scale.setScalar(1 + (e.lvl - 1) * 0.12); e.spawnAt = 0; }
     }
     (e.people || []).forEach((p) => {
-      p.position.y = Math.abs(Math.sin(t * 2 + p.userData.walkPhase)) * 0.03;
-      p.rotation.y = -0.35 + Math.sin(t * 0.9 + p.userData.walkPhase) * 0.25;
+      if (p.userData.spotLocal) {
+        p.rotation.y = -0.35 + Math.sin(t * 0.8 + p.userData.phase) * 0.22;
+      } else {
+        p.position.y = Math.abs(Math.sin(t * 2 + p.userData.walkPhase)) * 0.03;
+        p.rotation.y = -0.35 + Math.sin(t * 0.9 + p.userData.walkPhase) * 0.25;
+      }
     });
   });
   steamPuffs.forEach((p, i) => {
@@ -491,5 +724,13 @@ function debugProject(id) {
   return { x: r.left + (v.x * 0.5 + 0.5) * r.width, y: r.top + (-v.y * 0.5 + 0.5) * r.height };
 }
 
-window.Scene3D = { init, sync, setGfx, setActive, setTapHandler, debugProject };
+function debugInfo() {
+  return {
+    rawH: charTemplate ? charTemplate.rawH : null,
+    customers: customers.map((c) => { const b = new THREE.Box3().setFromObject(c); return { x: +c.position.x.toFixed(2), z: +c.position.z.toFixed(2), h: +(b.max.y - b.min.y).toFixed(2) }; }),
+    staff: Object.keys(spotObjects).filter((id) => spotObjects[id].people && spotObjects[id].people.length).map((id) => { const e = spotObjects[id]; const b = new THREE.Box3().setFromObject(e.people[0]); return { id: id, n: e.people.length, h: +(b.max.y - b.min.y).toFixed(2) }; }),
+    cam: getCamera()
+  };
+}
+window.Scene3D = { init, sync, setGfx, setActive, setTapHandler, debugProject, setCamera, setPreset, setLock, getCamera, debugInfo };
 window.dispatchEvent(new Event('scene3d-ready'));

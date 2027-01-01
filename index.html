@@ -216,8 +216,32 @@
           <g id="chef" filter="url(#fSoft)" transform="translate(250,286)"></g>
           <rect class="fx-vig" width="340" height="300" fill="url(#gVig)" pointer-events="none"/>
         </svg>
+        <button class="scene__menu" id="scene-menu" aria-label="تحكم المشهد">⋮</button>
+        <div class="scene__panel" id="scene-panel" hidden>
+          <div class="scene__panel-head">
+            <b>تحكم المشهد</b>
+            <button class="scene__panel-x" id="scene-panel-x" aria-label="إغلاق">✕</button>
+          </div>
+          <div class="camrow"><span>لف</span><input type="range" id="cam-rot" min="-60" max="60" value="0"><b id="cam-rot-v">0°</b></div>
+          <div class="camrow"><span>زووم</span><input type="range" id="cam-zoom" min="60" max="160" value="100"><b id="cam-zoom-v">100%</b></div>
+          <div class="camrow"><span>ارتفاع</span><input type="range" id="cam-h" min="20" max="100" value="60"><b id="cam-h-v">60%</b></div>
+          <div class="cam-presets">
+            <button data-cam="play">زاوية اللعب</button>
+            <button data-cam="front">أمامي</button>
+            <button data-cam="side">جانبي</button>
+            <button data-cam="top">من فوق</button>
+          </div>
+          <div class="cam-actions">
+            <button id="cam-reset">رجّع الزاوية</button>
+            <button id="cam-lock">قفل الكاميرا</button>
+          </div>
+          <div class="cam-toggles">
+            <button class="row" id="panel-gfx"><span class="row__label">✨ جرافيك عالي</span><span class="switch" id="switch-gfx2" aria-hidden="true"><i></i></span></button>
+            <button class="row" id="panel-sound"><span class="row__label">🔊 الصوت</span><span class="switch" id="switch-sound2" aria-hidden="true"><i></i></span></button>
+          </div>
+          <div class="scene__panel-info" id="scene-info">٣ كرسي · ٢ خدمة · ١ مساعد</div>
+        </div>
       </div>
-      <div class="scene__meta"><span class="scene__badge" id="scene-cap">٢ كرسي · ١ خدمة</span></div>
       <p class="scene__hint" id="scene-hint">دوس على أي مكان فاضي في المطعم وحط فلوسك — الجهاز هيتولد مكانه</p>
 
       <div class="tabs" id="tabs">
@@ -332,6 +356,7 @@
 </div>
 
 <script src="./app.js"></script>
+  <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
   <script type="module" src="./scene3d.js"></script>
 </body>
 </html>
