@@ -1,53 +1,53 @@
-/* ================= كشري — ألغاز المطعم ================= */
+/* ================= كشري — إدارة مطعم ================= */
 (function () {
   'use strict';
 
-  /* ---------------- البلاطات ---------------- */
-  const TILES = [
-    { id: 'rice', name: 'رز', color: '#F2E2BE', svg: '<svg viewBox="0 0 48 48"><ellipse cx="24" cy="30" rx="16" ry="11" fill="#EFDCB4"/><path d="M14 26c2-6 6-9 10-9s8 3 10 9" fill="#F8EED8"/><path d="M20 24l3 5M26 22l3 6M32 25l2 4" stroke="#D8BF8E" stroke-width="2" stroke-linecap="round"/></svg>' },
-    { id: 'lentils', name: 'عدس', color: '#B98A5E', svg: '<svg viewBox="0 0 48 48"><circle cx="19" cy="24" r="7" fill="#8B5E3C"/><circle cx="30" cy="21" r="6" fill="#A4713F"/><circle cx="27" cy="31" r="6" fill="#7A4E30"/><circle cx="18" cy="23" r="2" fill="#6B4527" opacity=".5"/></svg>' },
-    { id: 'pasta', name: 'مكرونة', color: '#F0CE7A', svg: '<svg viewBox="0 0 48 48"><path d="M12 30c4-10 10-10 12 0s8 10 12 0" stroke="#D9A441" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M14 20c4-8 8-8 10 0s8 8 12 0" stroke="#E8BE63" stroke-width="4" fill="none" stroke-linecap="round"/></svg>' },
-    { id: 'chickpeas', name: 'حمص', color: '#E3C68F', svg: '<svg viewBox="0 0 48 48"><circle cx="20" cy="24" r="8" fill="#D9B87A"/><circle cx="31" cy="27" r="7" fill="#C9A468"/><circle cx="28" cy="18" r="5" fill="#E3C68F"/><circle cx="19" cy="23" r="2" fill="#B08E56"/></svg>' },
-    { id: 'onion', name: 'بصل', color: '#C9A6C8', svg: '<svg viewBox="0 0 48 48"><circle cx="24" cy="27" r="11" fill="#B98BB8"/><path d="M24 16c-3-4-1-7 0-8 1 1 3 4 0 8z" fill="#6E8B3D"/><path d="M19 22c-2 4-2 9 1 12M29 22c2 4 2 9-1 12" stroke="#A4729F" stroke-width="2" fill="none" stroke-linecap="round"/></svg>' },
-    { id: 'tomato', name: 'طماطم', color: '#E0755F', svg: '<svg viewBox="0 0 48 48"><circle cx="24" cy="27" r="12" fill="#C0392B"/><circle cx="20" cy="23" r="3" fill="#D9634F" opacity=".6"/><path d="M24 15c-3-3-7-2-8 0 3 0 5 1 6 3 1-2 3-3 6-3-1-2-3-2-4 0z" fill="#4C7A3A"/></svg>' },
-    { id: 'sauce', name: 'صلصة', color: '#C0392B', svg: '<svg viewBox="0 0 48 48"><path d="M12 26h24c0 8-5 13-12 13S12 34 12 26z" fill="#B23A1E"/><ellipse cx="24" cy="26" rx="12" ry="4" fill="#D9634F"/><path d="M20 20c1-3 3-5 4-8 2 3 4 5 4 8" fill="#E0755F" opacity=".85"/></svg>' }
+  const DISHES = [
+    { id: 'koshary',  name: 'كشري',        cost: 12, rep: 0,  price: 32 },
+    { id: 'foul',     name: 'فول وطعمية',  cost: 8,  rep: 0,  price: 22 },
+    { id: 'drink',    name: 'مشروب',       cost: 4,  rep: 10, price: 12 },
+    { id: 'molokhia', name: 'ملوخية',      cost: 14, rep: 15, price: 38 },
+    { id: 'hawawshi', name: 'حواوشي',      cost: 16, rep: 30, price: 45 },
+    { id: 'ricepud',  name: 'رز بلبن',     cost: 9,  rep: 40, price: 26 },
+    { id: 'basbousa', name: 'بسبوسة',      cost: 10, rep: 50, price: 30 }
   ];
-  const TYPES = TILES.length;
-  const SIZE = 7;
+  const DISH_BY = {};
+  DISHES.forEach((d) => { DISH_BY[d.id] = d; });
 
-  const RENO = [
-    { id: 'kitchen', name: 'المطبخ', price: 180, desc: 'حلل جديدة وشواية تظبط الطعم', layer: 'l-kitchen' },
-    { id: 'hall', name: 'الصالة', price: 320, desc: 'طرابيزات وكراسي للزباين', layer: 'l-hall' },
-    { id: 'front', name: 'الواجهة', price: 480, desc: 'لافتة ودهان يشدّ الناس', layer: 'l-front' }
+  const EQUIP = [
+    { id: 'grill',   name: 'شواية',   desc: 'الخدمة تبقى أسرع ٨٪ لكل مستوى', max: 3, cost: [120, 260, 450] },
+    { id: 'pots',    name: 'حلل',     desc: 'الخدمة تبقى أسرع ٨٪ لكل مستوى', max: 3, cost: [100, 220, 400] },
+    { id: 'tables',  name: 'طاولات',  desc: 'طاولة زيادة = مكان لزبون أكتر', max: 3, cost: [150, 320, 600] },
+    { id: 'cashier', name: 'كاشير',   desc: 'الزباين تيجي أسرع ٦٪ لكل مستوى', max: 3, cost: [130, 280, 500] },
+    { id: 'decor',   name: 'ديكور',   desc: 'سمعة زيادة كل يوم', max: 3, cost: [110, 240, 420] }
   ];
+  const EQ_BY = {};
+  EQUIP.forEach((e) => { EQ_BY[e.id] = e; });
 
-  const STORY = {
-    kitchen: [
-      { who: 'الشيف', text: 'أهو الحلل الجديدة وصلت. بصراحة الطعم بقى حاجة تانية خالص.' },
-      { who: 'أم محمد', text: 'حاسب على الفلوس يا واد، إحنا لسه بنبدأ!' },
-      { who: 'عم صابر', text: 'أنا جاي كل يوم بس عشان الدقة. سيبتولي حتة؟' }
-    ],
-    hall: [
-      { who: 'الشيف', text: 'الطرابيزات وصلت. بقى في مكان يقعد فيه الناس بدل ما ياكلوا واقفين.' },
-      { who: 'أم محمد', text: 'وأنا اللي هعلّق الصور؟ لا طبعًا، ده شغلك.' },
-      { who: 'عم صابر', text: 'الكرسي ده مش مريح. بس هقعد عليه عشان خاطرك.' }
-    ],
-    front: [
-      { who: 'الشيف', text: 'اللافتة اتركبت. الناس بقت توقف وتصوّر قبل ما تدخل.' },
-      { who: 'أم محمد', text: 'شكلنا بقى مطعم بجد. ربنا يكمّلها على خير.' },
-      { who: 'عم صابر', text: 'أنا عارف المطعم ده من قبل ما يكون مطعم. مبروك يا ابني.' }
-    ]
-  };
+  const STAFF = [
+    { id: 'chef',    name: 'شيف',    wage: 25, icon: '👨🏽‍🍳', desc: 'بيطبخ — مكان خدمة زيادة' },
+    { id: 'waiter',  name: 'ويتر',   wage: 20, icon: '🧑🏽‍🍳', desc: 'بيخدم — مكان خدمة زيادة' },
+    { id: 'cashier', name: 'كاشير',  wage: 15, icon: '🧾',    desc: 'الخدمة تبقى أسرع ١٠٪' }
+  ];
+  const ST_BY = {};
+  STAFF.forEach((s) => { ST_BY[s.id] = s; });
 
-  const SAVE_KEY = 'koshary.save.v2';
+  const DAY_SECONDS = 50;
+  const SAVE_KEY = 'koshary.save.v3';
+
   const DEFAULT_STATE = {
-    coins: 120, level: 1, stars: 0, sound: false,
-    reno: { kitchen: false, hall: false, front: false }
+    coins: 350, rep: 20, day: 1, sound: false,
+    dishes: {
+      koshary: { on: true, price: 32 }, foul: { on: true, price: 22 }, drink: { on: true, price: 12 },
+      molokhia: { on: false, price: 38 }, hawawshi: { on: false, price: 45 },
+      ricepud: { on: false, price: 26 }, basbousa: { on: false, price: 30 }
+    },
+    equip: { grill: 0, pots: 0, tables: 0, cashier: 0, decor: 0 },
+    staff: { chef: false, waiter: false, cashier: false }
   };
 
   const $ = (s) => document.querySelector(s);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const fmt = (n) => String(Math.round(n));
 
   let S = load();
@@ -57,14 +57,16 @@
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return base;
       const p = JSON.parse(raw);
-      return Object.assign(base, p, { reno: Object.assign({}, base.reno, p.reno || {}) });
+      return Object.assign(base, p, {
+        dishes: Object.assign({}, base.dishes, p.dishes || {}),
+        equip: Object.assign({}, base.equip, p.equip || {}),
+        staff: Object.assign({}, base.staff, p.staff || {})
+      });
     } catch (e) { return base; }
   }
-  function save() {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {}
-  }
+  function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
 
-  /* ---------------- صوت (مقفول افتراضيًا) ---------------- */
+  /* ---------- صوت ---------- */
   const Sound = {
     ctx: null,
     ensure() {
@@ -88,46 +90,48 @@
       o.connect(g).connect(ctx.destination); o.start(t0); o.stop(t0 + d + 0.02);
     },
     tap() { this.tone(520, 0.06, 'triangle', 0.05); },
-    pop() { this.tone(760, 0.09, 'sine', 0.06); },
+    coin() { this.tone(880, 0.08, 'sine', 0.06); this.tone(1180, 0.1, 'sine', 0.05, 0.06); },
     win() { this.tone(660, 0.1, 'sine', 0.07); this.tone(880, 0.1, 'sine', 0.07, 0.1); this.tone(1100, 0.16, 'sine', 0.06, 0.2); },
     bad() { this.tone(180, 0.16, 'sawtooth', 0.05); }
   };
 
-  /* ---------------- الحالة ---------------- */
-  let grid = [];
-  let sel = null;
-  let busy = false;
-  let moves = 0, movesStart = 0;
-  let goalType = 0, goalNeed = 0, goalGot = 0;
-  let score = 0;
-  let playing = false;
+  /* ---------- حسابات ---------- */
+  const eqLvl = (id) => S.equip[id] || 0;
+  const seats = () => 2 + eqLvl('tables');
+  const slots = () => 1 + (S.staff.chef ? 1 : 0) + (S.staff.waiter ? 1 : 0);
+  const serviceTime = () => Math.max(1.6, 5.0 * (1 - 0.08 * (eqLvl('grill') + eqLvl('pots'))) * (1 - (S.staff.cashier ? 0.1 : 0)));
+  const arrivalGap = () => clamp(3.2 - S.rep * 0.012 - 0.05 * eqLvl('cashier'), 1.0, 3.2);
+  const wages = () => STAFF.reduce((sum, s) => sum + (S.staff[s.id] ? s.wage : 0), 0);
+  const menu = () => DISHES.filter((d) => S.dishes[d.id].on && S.rep >= d.rep);
 
+  /* ---------- عناصر ---------- */
   const el = {
-    screens: { start: $('#screen-start'), level: $('#screen-level'), reno: $('#screen-reno'), settings: $('#screen-settings') },
-    startCoins: $('#start-coins'), startLevel: $('#start-level'), startStars: $('#start-stars'),
-    hudMoves: $('#hud-moves'), hudCoins: $('#hud-coins'), btnSound: $('#btn-sound'),
-    goalIcon: $('#goal-icon'), goalCount: $('#goal-count'), goalBar: $('#goal-bar'),
-    board: $('#board'), hint: $('#board-hint'),
-    renoCoins: $('#reno-coins'), renoList: $('#reno-list'), scene: $('#scene'),
-    ovlWin: $('#ovl-win'), winStars: $('#win-stars'), winCoins: $('#win-coins'), winScore: $('#win-score'),
-    ovlLose: $('#ovl-lose'), loseLeft: $('#lose-left'),
-    ovlStory: $('#ovl-story'), storyWho: $('#story-who'), storyText: $('#story-text'), storyNext: $('#story-next'),
+    screens: { start: $('#screen-start'), rest: $('#screen-rest'), day: $('#screen-day'), settings: $('#screen-settings') },
+    startCoins: $('#start-coins'), startRep: $('#start-rep'), startDay: $('#start-day'),
+    restCoins: $('#rest-coins'), sceneCap: $('#scene-cap'),
+    panes: { equip: $('#pane-equip'), menu: $('#pane-menu'), staff: $('#pane-staff') },
+    dayClock: $('#day-clock'), dayIncome: $('#day-income'), dayProgress: $('#day-progress'),
+    dayServed: $('#day-served'), dayWalk: $('#day-walk'), dayRep: $('#day-rep'), dayFloor: $('#day-floor'),
+    ovlReport: $('#ovl-report'), reportEmoji: $('#report-emoji'), reportDay: $('#report-day'),
+    reportServed: $('#report-served'), reportIncome: $('#report-income'), reportCost: $('#report-cost'),
+    reportWages: $('#report-wages'), reportProfit: $('#report-profit'), reportRep: $('#report-rep'),
     ovlDialog: $('#ovl-dialog'), dlgTitle: $('#dlg-title'), dlgText: $('#dlg-text'), dlgOk: $('#dlg-ok'), dlgCancel: $('#dlg-cancel'),
     toast: $('#toast'), switchSound: $('#switch-sound')
   };
 
-  /* ---------------- تنقل ---------------- */
+  let current = 'start';
   function showScreen(name) {
     Object.keys(el.screens).forEach((k) => el.screens[k].classList.toggle('is-active', k === name));
+    current = name;
     if (name === 'start') renderStart();
-    if (name === 'reno') renderReno();
+    if (name === 'rest') renderRest();
     if (name === 'settings') renderSettings();
   }
 
   function renderStart() {
     el.startCoins.textContent = fmt(S.coins);
-    el.startLevel.textContent = S.level;
-    el.startStars.textContent = S.stars;
+    el.startRep.textContent = Math.round(S.rep);
+    el.startDay.textContent = S.day;
   }
 
   let toastTimer = null;
@@ -137,7 +141,6 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.toast.classList.remove('is-on'), 1800);
   }
-
   let dlgResolve = null;
   function confirmDialog(t, m) {
     el.dlgTitle.textContent = t; el.dlgText.textContent = m;
@@ -149,352 +152,284 @@
     if (dlgResolve) { dlgResolve(v); dlgResolve = null; }
   }
 
-  /* ---------------- اللوح ---------------- */
-  function randType() { return Math.floor(Math.random() * TYPES); }
-
-  function initGrid() {
-    grid = [];
-    for (let r = 0; r < SIZE; r++) {
-      grid.push([]);
-      for (let c = 0; c < SIZE; c++) {
-        let t = randType();
-        let guard = 0;
-        while (guard++ < 30 && (
-          (c >= 2 && grid[r][c - 1] === t && grid[r][c - 2] === t) ||
-          (r >= 2 && grid[r - 1][c] === t && grid[r - 2][c] === t)
-        )) t = randType();
-        grid[r].push(t);
+  /* ---------- المشهد ---------- */
+  function renderScene() {
+    el.sceneCap.textContent = seats() + ' طاولة · ' + slots() + ' مكان خدمة';
+    const tablesG = $('#s-tables');
+    if (tablesG) {
+      const n = seats();
+      let out = '';
+      for (let i = 0; i < n; i++) {
+        const x = 116 + (i % 3) * 58;
+        const y = 104 + Math.floor(i / 3) * 34;
+        out += '<rect x="' + x + '" y="' + y + '" width="44" height="5" rx="2.5" fill="#8C5A2B"/>' +
+          '<rect x="' + (x + 4) + '" y="' + (y + 5) + '" width="5" height="14" fill="#8C5A2B"/>' +
+          '<rect x="' + (x + 35) + '" y="' + (y + 5) + '" width="5" height="14" fill="#8C5A2B"/>';
       }
+      tablesG.innerHTML = out;
     }
-    if (!hasMove()) initGrid();
+    const decor = $('#s-decor');
+    if (decor) {
+      const d = eqLvl('decor');
+      decor.innerHTML = d >= 1 ? '<circle cx="160" cy="52" r="7" fill="#E9C46A"/><rect x="158" y="34" width="4" height="16" fill="#8C7A63"/>' : '';
+      if (d >= 2) decor.innerHTML += '<circle cx="196" cy="52" r="7" fill="#E9C46A"/><rect x="194" y="34" width="4" height="16" fill="#8C7A63"/>';
+      if (d >= 3) decor.innerHTML += '<circle cx="124" cy="52" r="7" fill="#E9C46A"/><rect x="122" y="34" width="4" height="16" fill="#8C7A63"/>';
+    }
   }
 
-  function findMatches(g) {
-    const set = new Set();
-    for (let r = 0; r < SIZE; r++) {
-      let run = 1;
-      for (let c = 1; c <= SIZE; c++) {
-        const same = c < SIZE && g[r][c] !== null && g[r][c] === g[r][c - 1];
-        if (same) run++;
-        else {
-          if (run >= 3) for (let k = c - run; k < c; k++) set.add(r + ',' + k);
-          run = 1;
-        }
-      }
-    }
-    for (let c = 0; c < SIZE; c++) {
-      let run = 1;
-      for (let r = 1; r <= SIZE; r++) {
-        const same = r < SIZE && g[r][c] !== null && g[r][c] === g[r - 1][c];
-        if (same) run++;
-        else {
-          if (run >= 3) for (let k = r - run; k < r; k++) set.add(k + ',' + c);
-          run = 1;
-        }
-      }
-    }
-    return set;
+  /* ---------- تبويبات ---------- */
+  function setTab(tab) {
+    document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('is-on', b.dataset.tab === tab));
+    Object.keys(el.panes).forEach((k) => el.panes[k].classList.toggle('is-on', k === tab));
   }
 
-  function swapCells(a, b) {
-    const t = grid[a.r][a.c];
-    grid[a.r][a.c] = grid[b.r][b.c];
-    grid[b.r][b.c] = t;
+  function renderRest() {
+    el.restCoins.textContent = fmt(S.coins);
+    renderScene();
+    renderEquip();
+    renderMenu();
+    renderStaff();
+    $('#btn-day').textContent = 'شغّل اليوم ' + S.day;
   }
 
-  function hasMove() {
-    for (let r = 0; r < SIZE; r++) {
-      for (let c = 0; c < SIZE; c++) {
-        if (c + 1 < SIZE) {
-          swapCells({ r, c }, { r, c: c + 1 });
-          const ok = findMatches(grid).size > 0;
-          swapCells({ r, c }, { r, c: c + 1 });
-          if (ok) return true;
-        }
-        if (r + 1 < SIZE) {
-          swapCells({ r, c }, { r: r + 1, c });
-          const ok = findMatches(grid).size > 0;
-          swapCells({ r, c }, { r: r + 1, c });
-          if (ok) return true;
-        }
+  function renderEquip() {
+    const wrap = el.panes.equip;
+    wrap.innerHTML = '';
+    EQUIP.forEach((e) => {
+      const lvl = eqLvl(e.id);
+      const maxed = lvl >= e.max;
+      const price = maxed ? 0 : e.cost[lvl];
+      const card = document.createElement('div');
+      card.className = 'mcard';
+      let dots = '';
+      for (let i = 0; i < e.max; i++) dots += '<i class="' + (i < lvl ? 'on' : '') + '"></i>';
+      card.innerHTML =
+        '<div class="mcard__body"><div class="mcard__top"><b>' + e.name + '</b><span class="mcard__lvl">مستوى ' + lvl + '</span></div>' +
+        '<small>' + e.desc + '</small><div class="dots">' + dots + '</div></div>' +
+        (maxed ? '<button class="buy is-max">الأعلى</button>' : '<button class="buy">💰 ' + price + '</button>');
+      const btn = card.querySelector('.buy');
+      if (!maxed) {
+        btn.disabled = S.coins < price;
+        btn.addEventListener('click', () => buyEquip(e));
       }
-    }
-    return false;
-  }
-
-  function renderBoard() {
-    const frag = document.createDocumentFragment();
-    for (let r = 0; r < SIZE; r++) {
-      for (let c = 0; c < SIZE; c++) {
-        const t = grid[r][c];
-        const d = document.createElement('div');
-        d.className = 'tile' + (sel && sel.r === r && sel.c === c ? ' is-sel' : '') + (t === null ? ' is-empty' : '');
-        d.dataset.r = r; d.dataset.c = c; d.dataset.t = t === null ? '' : t;
-        if (t !== null && TILES[t]) d.innerHTML = TILES[t].svg;
-        frag.appendChild(d);
-      }
-    }
-    el.board.innerHTML = '';
-    el.board.appendChild(frag);
-  }
-
-  function markPop(coords) {
-    coords.forEach((k) => {
-      const [r, c] = k.split(',').map(Number);
-      const node = el.board.querySelector('.tile[data-r="' + r + '"][data-c="' + c + '"]');
-      if (node) node.classList.add('is-pop');
+      wrap.appendChild(card);
     });
   }
 
-  function collapse() {
-    for (let c = 0; c < SIZE; c++) {
-      const col = [];
-      for (let r = SIZE - 1; r >= 0; r--) if (grid[r][c] !== null) col.push(grid[r][c]);
-      for (let r = SIZE - 1; r >= 0; r--) {
-        const idx = SIZE - 1 - r;
-        grid[r][c] = idx < col.length ? col[idx] : randType();
+  function buyEquip(e) {
+    const lvl = eqLvl(e.id);
+    if (lvl >= e.max) return;
+    const price = e.cost[lvl];
+    if (S.coins < price) { toast('محتاج ' + (price - S.coins) + ' جنيه كمان'); Sound.bad(); return; }
+    S.coins -= price;
+    S.equip[e.id] = lvl + 1;
+    save(); Sound.coin();
+    toast(e.name + ' اتطوّر ⬆️');
+    renderRest();
+  }
+
+  function renderMenu() {
+    const wrap = el.panes.menu;
+    wrap.innerHTML = '';
+    DISHES.forEach((d) => {
+      const st = S.dishes[d.id];
+      const locked = S.rep < d.rep;
+      const card = document.createElement('div');
+      card.className = 'mcard mcard--menu' + (locked ? ' is-locked' : '');
+      card.innerHTML =
+        '<div class="mcard__body"><div class="mcard__top"><b>' + d.name + '</b>' +
+        '<span class="mcard__lvl">' + (locked ? 'سمعة ' + d.rep : 'ربح ' + (st.price - d.cost) + ' جنيه') + '</span></div>' +
+        '<small>تكلفة ' + d.cost + ' جنيه</small>' +
+        (locked ? '<small class="mcard__lock">يفتح لما السمعة توصل ' + d.rep + '</small>' :
+          '<div class="price"><button class="step" data-d="-1">−</button><b>' + st.price + ' جنيه</b><button class="step" data-d="1">+</button></div>') +
+        '</div>' +
+        (locked ? '' : '<button class="toggle' + (st.on ? ' is-on' : '') + '">' + (st.on ? 'بيتباع' : 'مقفول') + '</button>');
+      if (!locked) {
+        card.querySelectorAll('.step').forEach((b) => b.addEventListener('click', () => {
+          const delta = Number(b.dataset.d) * 2;
+          st.price = clamp(st.price + delta, d.cost + 2, d.cost + 40);
+          save(); renderMenu(); renderRest();
+        }));
+        card.querySelector('.toggle').addEventListener('click', () => {
+          if (!st.on && menu().length >= 4) { toast('خلي ٤ أطباق بالكتير شغالة'); return; }
+          st.on = !st.on; save(); renderMenu(); Sound.tap();
+        });
       }
-    }
+      wrap.appendChild(card);
+    });
   }
 
-  async function resolveAll() {
-    let combo = 0;
-    while (true) {
-      const m = findMatches(grid);
-      if (!m.size) break;
-      combo++;
-      m.forEach((k) => {
-        const [r, c] = k.split(',').map(Number);
-        if (grid[r][c] === goalType) goalGot++;
+  function renderStaff() {
+    const wrap = el.panes.staff;
+    wrap.innerHTML = '';
+    STAFF.forEach((s) => {
+      const hired = !!S.staff[s.id];
+      const card = document.createElement('div');
+      card.className = 'mcard' + (hired ? ' is-hired' : '');
+      card.innerHTML =
+        '<div class="mcard__body"><div class="mcard__top"><b>' + s.icon + ' ' + s.name + '</b>' +
+        '<span class="mcard__lvl">أجر ' + s.wage + ' / يوم</span></div><small>' + s.desc + '</small></div>' +
+        '<button class="buy' + (hired ? ' is-hired' : '') + '">' + (hired ? 'مسرّح' : 'وظّف') + '</button>';
+      card.querySelector('.buy').addEventListener('click', () => {
+        if (!hired && S.coins < s.wage * 2) { toast('محتاج على الأقل ' + (s.wage * 2) + ' جنيه في الخزنة'); Sound.bad(); return; }
+        S.staff[s.id] = !hired;
+        save(); Sound.tap();
+        toast(hired ? s.name + ' اتسرّح' : s.name + ' اتوظّف 🤝');
+        renderRest();
       });
-      score += m.size * 10 * combo;
-      Sound.pop();
-      markPop(m);
-      updateHud();
-      await sleep(190);
-      m.forEach((k) => { const [r, c] = k.split(',').map(Number); grid[r][c] = null; });
-      renderBoard();
-      await sleep(90);
-      collapse();
-      renderBoard();
-      await sleep(110);
+      wrap.appendChild(card);
+    });
+  }
+
+  function renderSettings() { el.switchSound.classList.toggle('is-on', !!S.sound); }
+
+  /* ---------- اليوم ---------- */
+  const D = { t: 0, active: [], arrivals: 0, served: 0, walk: 0, income: 0, cost: 0, repStart: 0, running: false, timer: 0, last: 0 };
+
+  function startDay() {
+    if (!menu().length) { toast('شغّل طبق واحد على الأقل في المنيو'); return; }
+    D.t = 0; D.active = []; D.arrivals = 0; D.served = 0; D.walk = 0; D.income = 0; D.cost = 0;
+    D.repStart = S.rep; D.running = true; D.timer = 0.6; D.last = 0;
+    el.dayServed.textContent = '0'; el.dayWalk.textContent = '0'; el.dayIncome.textContent = '0';
+    el.dayRep.textContent = Math.round(S.rep);
+    el.dayProgress.style.width = '0%';
+    el.dayClock.textContent = '9:00';
+    el.dayFloor.innerHTML = '';
+    showScreen('day');
+    requestAnimationFrame(dayTick);
+  }
+
+  function dayTick(ts) {
+    if (!D.running) return;
+    const dt = D.last ? Math.min(0.1, (ts - D.last) / 1000) : 0;
+    D.last = ts;
+    D.t += dt;
+    const p = clamp(D.t / DAY_SECONDS, 0, 1);
+    el.dayProgress.style.width = (p * 100).toFixed(1) + '%';
+    const mins = Math.floor(9 * 60 + p * 240);
+    el.dayClock.textContent = Math.floor(mins / 60) + ':' + String(mins % 60).padStart(2, '0');
+
+    D.timer -= dt;
+    if (D.timer <= 0) {
+      D.timer = arrivalGap() * (0.75 + Math.random() * 0.5);
+      arrival();
     }
+    for (const c of D.active.slice()) {
+      c.left -= dt;
+      if (c.left <= 0) serve(c);
+    }
+    if (D.t >= DAY_SECONDS) { endDay(); return; }
+    requestAnimationFrame(dayTick);
   }
 
-  function updateHud() {
-    el.hudMoves.textContent = moves;
-    el.hudCoins.textContent = fmt(S.coins);
-    el.goalCount.textContent = Math.min(goalGot, goalNeed) + '/' + goalNeed;
-    el.goalBar.style.width = Math.min(100, (goalGot / goalNeed) * 100) + '%';
-  }
-
-  async function onTileClick(r, c) {
-    if (busy || !playing) return;
-    if (!sel) { sel = { r, c }; renderBoard(); Sound.tap(); return; }
-    if (sel.r === r && sel.c === c) { sel = null; renderBoard(); return; }
-    const dist = Math.abs(sel.r - r) + Math.abs(sel.c - c);
-    if (dist !== 1) { sel = { r, c }; renderBoard(); Sound.tap(); return; }
-
-    const a = sel, b = { r, c };
-    sel = null;
-    busy = true;
-    swapCells(a, b);
-    renderBoard();
-    await sleep(110);
-    if (!findMatches(grid).size) {
-      swapCells(a, b);
-      renderBoard();
-      Sound.bad();
-      el.board.classList.add('is-shake');
-      setTimeout(() => el.board.classList.remove('is-shake'), 320);
-      busy = false;
+  function arrival() {
+    const m = menu();
+    const dish = m[Math.floor(Math.random() * m.length)];
+    if (D.active.length >= slots()) {
+      D.walk++;
+      S.rep = clamp(S.rep - 1, 0, 100);
+      el.dayWalk.textContent = D.walk;
+      el.dayRep.textContent = Math.round(S.rep);
+      flash('😠', 'مشي زعلان');
       return;
     }
-    moves--;
-    updateHud();
-    await resolveAll();
-    if (!hasMove()) { initGrid(); renderBoard(); toast('مفيش حركات — اللوح اتغيّر'); }
-    busy = false;
-    checkEnd();
+    const c = { dish, left: serviceTime(), max: serviceTime() };
+    D.active.push(c);
+    renderDayFloor();
   }
 
-  function checkEnd() {
-    if (goalGot >= goalNeed) { playing = false; winLevel(); return; }
-    if (moves <= 0) { playing = false; loseLevel(); }
+  function serve(c) {
+    D.active = D.active.filter((x) => x !== c);
+    D.served++;
+    D.income += S.dishes[c.dish.id].price;
+    D.cost += c.dish.cost;
+    S.rep = clamp(S.rep + 0.6, 0, 100);
+    el.dayServed.textContent = D.served;
+    el.dayIncome.textContent = fmt(D.income);
+    el.dayRep.textContent = Math.round(S.rep);
+    renderDayFloor();
+    Sound.coin();
   }
 
-  function startLevel() {
-    const lvl = S.level;
-    movesStart = Math.max(14, 22 - Math.floor(lvl / 2));
-    moves = movesStart;
-    goalNeed = 6 + lvl * 2;
-    goalGot = 0;
-    score = 0;
-    goalType = Math.floor(Math.random() * TYPES);
-    sel = null;
-    busy = false;
-    playing = true;
-    initGrid();
-    el.goalIcon.innerHTML = TILES[goalType].svg;
-    el.goalIcon.setAttribute('title', TILES[goalType].name);
-    updateHud();
-    renderBoard();
-    showScreen('level');
-    el.hint.classList.add('is-on');
-    setTimeout(() => el.hint.classList.remove('is-on'), 2800);
+  function renderDayFloor() {
+    el.dayFloor.innerHTML = '';
+    D.active.forEach((c) => {
+      const d = document.createElement('div');
+      d.className = 'cust';
+      const pct = Math.round((c.left / c.max) * 100);
+      d.innerHTML = '<span>🧑🏽</span><small>' + c.dish.name + '</small><i style="width:' + pct + '%"></i>';
+      el.dayFloor.appendChild(d);
+    });
   }
 
-  function winLevel() {
-    const movesLeft = moves;
-    const stars = movesLeft >= movesStart * 0.4 ? 3 : movesLeft >= movesStart * 0.15 ? 2 : 1;
-    const reward = 40 + S.level * 10 + stars * 20 + Math.floor(score / 60);
-    S.coins += reward;
-    S.stars += stars;
-    S.level += 1;
+  function flash(emoji, label) {
+    const d = document.createElement('div');
+    d.className = 'cust';
+    d.innerHTML = '<span>' + emoji + '</span><small>' + label + '</small>';
+    el.dayFloor.appendChild(d);
+    while (el.dayFloor.children.length > 8) el.dayFloor.removeChild(el.dayFloor.firstChild);
+    setTimeout(() => { if (d.parentNode) d.parentNode.removeChild(d); }, 2600);
+  }
+
+  function endDay() {
+    if (!D.running) return;
+    D.running = false;
+    const w = wages();
+    const profit = D.income - D.cost - w;
+    S.coins += profit;
+    const decorBonus = eqLvl('decor');
+    S.rep = clamp(S.rep + decorBonus, 0, 100);
+    S.day += 1;
     save();
-    el.winStars.innerHTML = '';
-    for (let i = 0; i < 3; i++) {
-      const sp = document.createElement('span');
-      sp.textContent = '★';
-      if (i < stars) sp.className = 'on';
-      el.winStars.appendChild(sp);
-    }
-    el.winCoins.textContent = '+' + fmt(reward);
-    el.winScore.textContent = fmt(score);
-    el.ovlWin.classList.add('is-open');
+    el.reportDay.textContent = S.day - 1;
+    el.reportServed.textContent = D.served;
+    el.reportIncome.textContent = fmt(D.income);
+    el.reportCost.textContent = fmt(D.cost);
+    el.reportWages.textContent = fmt(w);
+    el.reportProfit.textContent = (profit >= 0 ? '+' : '') + fmt(profit);
+    el.reportProfit.style.color = profit >= 0 ? 'var(--mint)' : 'var(--danger)';
+    el.reportRep.textContent = (Math.round(S.rep - D.repStart) >= 0 ? '+' : '') + Math.round(S.rep - D.repStart);
+    el.reportEmoji.textContent = profit >= 0 ? '🎉' : '😬';
+    el.ovlReport.classList.add('is-open');
     Sound.win();
   }
 
-  function loseLevel() {
-    el.loseLeft.textContent = Math.max(0, goalNeed - goalGot);
-    el.ovlLose.classList.add('is-open');
-    Sound.bad();
-  }
-
-  /* ---------------- الترميم ---------------- */
-  function renoUnlocked(id) {
-    const i = RENO.findIndex((r) => r.id === id);
-    if (i <= 0) return true;
-    return !!S.reno[RENO[i - 1].id];
-  }
-
-  function renderReno() {
-    el.renoCoins.textContent = fmt(S.coins);
-    el.renoList.innerHTML = '';
-    RENO.forEach((r) => {
-      const done = !!S.reno[r.id];
-      const unlocked = renoUnlocked(r.id);
-      const card = document.createElement('div');
-      card.className = 'reno' + (done ? ' is-done' : '') + (!unlocked ? ' is-locked' : '');
-      card.innerHTML =
-        '<div class="reno__head"><b>' + r.name + '</b>' +
-        '<span class="reno__state">' + (done ? '✅ خلص' : unlocked ? 'جاهز' : 'بعد اللي قبله') + '</span></div>' +
-        '<small>' + r.desc + '</small>' +
-        (done ? '' : '<button class="reno__buy"' + (!unlocked || S.coins < r.price ? ' disabled' : '') + '>' +
-          (unlocked ? 'رمّم بـ ' + r.price + ' جنيه' : 'مقفول') + '</button>');
-      const btn = card.querySelector('.reno__buy');
-      if (btn) btn.addEventListener('click', () => doReno(r));
-      el.renoList.appendChild(card);
-    });
-    RENO.forEach((r) => {
-      const layer = document.getElementById(r.layer);
-      if (layer) layer.classList.toggle('on', !!S.reno[r.id]);
-    });
-    const doneCount = RENO.filter((r) => S.reno[r.id]).length;
-    el.scene.classList.toggle('is-complete', doneCount === RENO.length);
-  }
-
-  function doReno(r) {
-    if (S.reno[r.id]) return;
-    if (!renoUnlocked(r.id)) { toast('لسه محتاج تخلّص اللي قبله'); return; }
-    if (S.coins < r.price) { toast('محتاج ' + (r.price - S.coins) + ' جنيه كمان'); Sound.bad(); return; }
-    S.coins -= r.price;
-    S.reno[r.id] = true;
-    save();
-    Sound.win();
-    renderReno();
-    playStory(STORY[r.id] || []);
-  }
-
-  let storyQueue = [];
-  function playStory(lines) {
-    storyQueue = lines.slice();
-    nextStoryLine();
-  }
-  function nextStoryLine() {
-    if (!storyQueue.length) { el.ovlStory.classList.remove('is-open'); return; }
-    const line = storyQueue.shift();
-    el.storyWho.textContent = line.who;
-    el.storyText.textContent = line.text;
-    el.ovlStory.classList.add('is-open');
-  }
-
-  function renderSettings() {
-    el.switchSound.classList.toggle('is-on', !!S.sound);
-  }
-
-  /* ---------------- الأحداث ---------------- */
+  /* ---------- أحداث ---------- */
   function bind() {
-    $('#btn-play').addEventListener('click', () => { Sound.ensure(); startLevel(); });
-    $('#btn-reno').addEventListener('click', () => showScreen('reno'));
-    document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => showScreen(b.dataset.open)));
+    $('#btn-open').addEventListener('click', () => { Sound.ensure(); showScreen('rest'); });
     document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => showScreen('start')));
-
-    el.board.addEventListener('click', (e) => {
-      const t = e.target.closest('.tile');
-      if (!t) return;
-      onTileClick(Number(t.dataset.r), Number(t.dataset.c));
-    });
-
-    $('#btn-win-reno').addEventListener('click', () => { el.ovlWin.classList.remove('is-open'); showScreen('reno'); });
-    $('#btn-win-next').addEventListener('click', () => { el.ovlWin.classList.remove('is-open'); startLevel(); });
-    $('#btn-retry').addEventListener('click', () => { el.ovlLose.classList.remove('is-open'); startLevel(); });
-    $('#btn-lose-home').addEventListener('click', () => { el.ovlLose.classList.remove('is-open'); showScreen('start'); });
-    el.storyNext.addEventListener('click', nextStoryLine);
-
-    $('#btn-home').addEventListener('click', () => {
-      if (!playing) { showScreen('start'); return; }
-      confirmDialog('تطلع للرئيسية؟', 'المستوى هيتلغي ومش هتاخد فلوسه.').then((ok) => {
-        if (!ok) return;
-        playing = false;
-        showScreen('start');
-      });
-    });
-
-    el.btnSound.addEventListener('click', () => {
-      S.sound = !S.sound; save(); renderSettings();
-      el.btnSound.textContent = S.sound ? '🔊' : '🔇';
-      if (S.sound) Sound.tap();
-      toast(S.sound ? 'الصوت مفتوح 🔊' : 'الصوت مقفول 🔇');
-    });
+    document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => showScreen(b.dataset.open)));
+    document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+    $('#btn-day').addEventListener('click', startDay);
+    $('#btn-end-day').addEventListener('click', endDay);
+    $('#btn-report-ok').addEventListener('click', () => { el.ovlReport.classList.remove('is-open'); showScreen('rest'); });
+    el.dlgOk.addEventListener('click', () => closeDialog(true));
+    el.dlgCancel.addEventListener('click', () => closeDialog(false));
     $('#set-sound').addEventListener('click', () => {
       S.sound = !S.sound; save(); renderSettings();
-      el.btnSound.textContent = S.sound ? '🔊' : '🔇';
       if (S.sound) Sound.tap();
     });
     $('#set-reset').addEventListener('click', () => {
-      confirmDialog('تصفير التقدم', 'هتخسر الفلوس والمستويات والترميم. متأكد؟').then((ok) => {
+      confirmDialog('تصفير التقدم', 'هتخسر الفلوس والسمعة والتطويرات. متأكد؟').then((ok) => {
         if (!ok) return;
         const sound = S.sound;
         S = JSON.parse(JSON.stringify(DEFAULT_STATE));
         S.sound = sound;
         save();
-        renderStart();
-        showScreen('start');
+        renderStart(); showScreen('start');
         toast('التقدم اتصفّر');
       });
     });
-    el.dlgOk.addEventListener('click', () => closeDialog(true));
-    el.dlgCancel.addEventListener('click', () => closeDialog(false));
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && D.running) endDay();
+    });
   }
 
   function boot() {
     bind();
-    el.btnSound.textContent = S.sound ? '🔊' : '🔇';
     renderStart();
     renderSettings();
-    initGrid();
-    renderBoard();
+    renderScene();
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     }
