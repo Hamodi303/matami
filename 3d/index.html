@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>3D تجربة — كشري — إدارة مطعم</title>
+<meta name="description" content="لعبة إدارة مطعم كشري مصري: طوّر المطبخ، ظبّط المنيو، شغّل اليوم، وكبّر مطعمك.">
+<meta name="theme-color" content="#A63A1B">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="كشري">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ============ START ============ -->
+  <section class="screen screen--start is-active" id="screen-start">
+    <div class="start">
+      <div class="start__logo" aria-hidden="true">
+        <svg viewBox="0 0 120 120" role="img">
+          <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#D99A2B"/><stop offset="1" stop-color="#A63A1B"/>
+          </linearGradient></defs>
+          <circle cx="60" cy="60" r="56" fill="url(#g1)"/>
+          <circle cx="42" cy="40" r="6" fill="#F2E2BE"/>
+          <circle cx="60" cy="36" r="7" fill="#D9A441"/>
+          <circle cx="77" cy="41" r="6" fill="#B23A1E"/>
+          <path d="M24 62h72c0 20-16 36-36 36S24 82 24 62z" fill="#FFF8EA"/>
+          <ellipse cx="60" cy="62" rx="36" ry="7" fill="#F1DFC0"/>
+        </svg>
+      </div>
+      <h1 class="start__title">كشري</h1>
+      <p class="start__sub">مطعم مصري — طوّر، وظّف، وشغّل اليوم</p>
+
+      <div class="start__stats">
+        <div class="start__stat"><b id="start-coins">0</b><small>جنيه</small></div>
+        <div class="start__stat"><b id="start-rep">0</b><small>سمعة</small></div>
+        <div class="start__stat"><b id="start-day">1</b><small>يوم</small></div>
+      </div>
+
+      <button class="btn btn--primary btn--xl" id="btn-open">افتح المطعم</button>
+      <div class="start__links">
+        <button class="link-btn" data-open="map">🗺️ فروع مصر</button>
+        <button class="link-btn" data-open="settings">⚙️ الإعدادات</button>
+      </div>
+      <p class="start__note">شغالة من غير نت · ثبّتها على الشاشة الرئيسية</p>
+    </div>
+  </section>
+
+  <!-- ============ RESTAURANT ============ -->
+  <section class="screen screen--panel" id="screen-rest">
+    <header class="panel__head">
+      <button class="icon-btn" data-back aria-label="رجوع">→</button>
+      <h2>المطعم <small id="rest-branch" style="font-size:11px;color:var(--muted);font-weight:700">القاهرة</small></h2>
+      <div class="pill pill--coins pill--sm"><span aria-hidden="true">💰</span><b id="rest-coins">0</b></div>
+    </header>
+    <div class="panel__body">
+      <div class="scene" id="scene">
+        <canvas id="scene3d" class="scene__3d"></canvas>
+        <svg viewBox="0 0 340 300" class="scene__svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#FBE3B8"/><stop offset=".55" stop-color="#EFCB98"/><stop offset="1" stop-color="#DDB27C"/>
+            </linearGradient>
+            <linearGradient id="gWain" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#C98B52"/><stop offset="1" stop-color="#9E6435"/>
+            </linearGradient>
+            <linearGradient id="gFloor" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#D8B47F"/><stop offset=".45" stop-color="#C09A64"/><stop offset="1" stop-color="#9A7444"/>
+            </linearGradient>
+            <linearGradient id="gCounterTop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#F6E7CC"/><stop offset=".5" stop-color="#E3CBA6"/><stop offset="1" stop-color="#CBAC80"/>
+            </linearGradient>
+            <linearGradient id="gCounterFront" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#B5773F"/><stop offset=".4" stop-color="#96582C"/><stop offset="1" stop-color="#6E3D1B"/>
+            </linearGradient>
+            <linearGradient id="gSign" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#C84A1F"/><stop offset="1" stop-color="#7E2409"/>
+            </linearGradient>
+            <linearGradient id="gWindow" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#FFF6DC"/><stop offset=".6" stop-color="#FFE3A8"/><stop offset="1" stop-color="#F3C97E"/>
+            </linearGradient>
+            <linearGradient id="gBoard" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#4A3524"/><stop offset="1" stop-color="#2C1E13"/>
+            </linearGradient>
+            <radialGradient id="gLamp" cx=".5" cy="0" r=".9">
+              <stop offset="0" stop-color="#FFF8DE" stop-opacity=".85"/><stop offset=".45" stop-color="#FFEBBE" stop-opacity=".3"/><stop offset="1" stop-color="#FFEBBE" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="gVig" cx=".5" cy=".42" r=".8">
+              <stop offset=".48" stop-color="#3A1F0E" stop-opacity="0"/><stop offset="1" stop-color="#3A1F0E" stop-opacity=".42"/>
+            </radialGradient>
+            <linearGradient id="gSpec" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#FFFFFF" stop-opacity=".85"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+            </linearGradient>
+            <filter id="fGlow" x="-70%" y="-70%" width="240%" height="240%">
+              <feGaussianBlur stdDeviation="2.6" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="fSoft" x="-45%" y="-45%" width="190%" height="190%">
+              <feDropShadow dx="0" dy="2.6" stdDeviation="2.6" flood-color="#3E2109" flood-opacity=".4"/>
+            </filter>
+            <filter id="fSignGlow" x="-50%" y="-140%" width="200%" height="380%">
+              <feGaussianBlur stdDeviation="4.5" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="fBlurSm"><feGaussianBlur stdDeviation="2.6"/></filter>
+            <linearGradient id="gSteel" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#F7FAFD"/><stop offset=".32" stop-color="#D7DFE7"/><stop offset=".62" stop-color="#AEB9C4"/><stop offset="1" stop-color="#8A959F"/>
+            </linearGradient>
+            <linearGradient id="gSteelDk" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#77808A"/><stop offset=".45" stop-color="#4A5259"/><stop offset="1" stop-color="#262B30"/>
+            </linearGradient>
+            <linearGradient id="gCopper" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#F0B57A"/><stop offset=".45" stop-color="#C97B3C"/><stop offset="1" stop-color="#8E4A1C"/>
+            </linearGradient>
+            <linearGradient id="gWhite" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FAF4E9"/><stop offset="1" stop-color="#E2D5BE"/>
+            </linearGradient>
+            <linearGradient id="gWood" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#D09553"/><stop offset=".5" stop-color="#A96C33"/><stop offset="1" stop-color="#74441E"/>
+            </linearGradient>
+            <linearGradient id="gGreen" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2F8467"/><stop offset="1" stop-color="#123F31"/>
+            </linearGradient>
+            <linearGradient id="gBlue" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3C86A8"/><stop offset="1" stop-color="#1D4E64"/>
+            </linearGradient>
+            <linearGradient id="gEmber" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#FFD35C"/><stop offset=".5" stop-color="#F2811F"/><stop offset="1" stop-color="#A8330B"/>
+            </linearGradient>
+            <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#FFFFFF" stop-opacity=".85"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".08"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".5"/>
+            </linearGradient>
+            <linearGradient id="gSkin" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#F8D6B0"/><stop offset="1" stop-color="#DFA87C"/>
+            </linearGradient>
+            <linearGradient id="gScreen" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#4BE0AC"/><stop offset="1" stop-color="#12795A"/>
+            </linearGradient>
+          </defs>
+
+          <!-- wall -->
+          <rect x="0" y="0" width="340" height="120" fill="url(#gWall)"/>
+          <g opacity=".14" stroke="#8A5A2A" stroke-width="1">
+            <line x1="0" y1="34" x2="340" y2="34"/><line x1="0" y1="70" x2="340" y2="70"/>
+            <line x1="40" y1="0" x2="40" y2="96"/><line x1="100" y1="0" x2="100" y2="96"/>
+            <line x1="160" y1="0" x2="160" y2="96"/><line x1="220" y1="0" x2="220" y2="96"/><line x1="280" y1="0" x2="280" y2="96"/>
+          </g>
+          <rect x="0" y="96" width="340" height="24" fill="url(#gWain)"/>
+          <rect x="0" y="95" width="340" height="3" fill="#F3DDB6" opacity=".7"/>
+          <!-- window -->
+          <g filter="url(#fSoft)">
+            <rect x="20" y="22" width="82" height="66" rx="6" fill="url(#gWindow)"/>
+            <rect x="20" y="22" width="82" height="66" rx="6" fill="none" stroke="#B57C42" stroke-width="3"/>
+            <line x1="61" y1="22" x2="61" y2="88" stroke="#B57C42" stroke-width="2.4"/>
+            <line x1="20" y1="55" x2="102" y2="55" stroke="#B57C42" stroke-width="2.4"/>
+            <rect x="14" y="86" width="94" height="5" rx="2.5" fill="#C68C50"/>
+          </g>
+          <!-- menu board -->
+          <g filter="url(#fSoft)">
+            <rect x="232" y="20" width="90" height="70" rx="5" fill="url(#gBoard)"/>
+            <rect x="232" y="20" width="90" height="70" rx="5" fill="none" stroke="#8A5A2A" stroke-width="2.5"/>
+            <text x="277" y="37" text-anchor="middle" font-family="Cairo, sans-serif" font-size="8" font-weight="800" fill="#F7D9A6">المنيو</text>
+            <g stroke="#E9C892" stroke-width="1.6" stroke-linecap="round" opacity=".8">
+              <line x1="242" y1="47" x2="304" y2="47"/><line x1="242" y1="57" x2="296" y2="57"/>
+              <line x1="242" y1="67" x2="304" y2="67"/><line x1="242" y1="77" x2="288" y2="77"/>
+            </g>
+          </g>
+          <!-- shelf with jars -->
+          <g filter="url(#fSoft)">
+            <rect x="126" y="62" width="76" height="4" rx="2" fill="#A96C33"/>
+            <g>
+              <rect x="132" y="46" width="12" height="16" rx="3" fill="#8FB7A6" opacity=".9"/>
+              <rect x="150" y="50" width="10" height="12" rx="3" fill="#E0A526" opacity=".9"/>
+              <rect x="166" y="44" width="11" height="18" rx="3" fill="#C97B3C" opacity=".9"/>
+              <rect x="182" y="49" width="12" height="13" rx="3" fill="#B0573A" opacity=".9"/>
+            </g>
+          </g>
+
+          <!-- floor -->
+          <rect x="0" y="120" width="340" height="180" fill="url(#gFloor)"/>
+          <g opacity=".16" stroke="#5C3A1C" stroke-width="1">
+            <line x1="0" y1="138" x2="340" y2="138"/>
+            <line x1="0" y1="160" x2="340" y2="160"/>
+            <line x1="0" y1="188" x2="340" y2="188"/>
+            <line x1="0" y1="222" x2="340" y2="222"/>
+            <line x1="0" y1="262" x2="340" y2="262"/>
+            <line x1="170" y1="216" x2="40" y2="300"/><line x1="170" y1="216" x2="120" y2="300"/>
+            <line x1="170" y1="216" x2="220" y2="300"/><line x1="170" y1="216" x2="300" y2="300"/>
+          </g>
+
+          <!-- light -->
+          <polygon class="fx-lamp" points="118,-10 222,-10 268,182 64,182" fill="url(#gLamp)" pointer-events="none"/>
+
+          <!-- counter -->
+          <g filter="url(#fSoft)">
+            <rect x="8" y="146" width="324" height="26" rx="7" fill="url(#gCounterTop)"/>
+            <rect x="11" y="147.5" width="318" height="4" rx="2" fill="#FFF8E6" opacity=".65"/>
+            <path d="M8 170h324v40a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6z" fill="url(#gCounterFront)"/>
+            <g stroke="#5E3315" stroke-width="1.2" opacity=".45">
+              <line x1="24" y1="180" x2="316" y2="180"/>
+              <rect x="22" y="186" width="70" height="22" rx="4" fill="none"/>
+              <rect x="100" y="186" width="70" height="22" rx="4" fill="none"/>
+              <rect x="178" y="186" width="70" height="22" rx="4" fill="none"/>
+              <rect x="256" y="186" width="60" height="22" rx="4" fill="none"/>
+            </g>
+            <rect x="8" y="211" width="324" height="5" fill="#4A2710" opacity=".55"/>
+          </g>
+
+          <g id="spots"></g>
+          <g id="chef" filter="url(#fSoft)" transform="translate(250,286)"></g>
+          <rect class="fx-vig" width="340" height="300" fill="url(#gVig)" pointer-events="none"/>
+        </svg>
+        <button class="scene__menu" id="scene-menu" aria-label="تحكم المشهد">⋮</button>
+        <div class="scene__panel" id="scene-panel" hidden>
+          <div class="scene__panel-head">
+            <b>تحكم المشهد</b>
+            <button class="scene__panel-x" id="scene-panel-x" aria-label="إغلاق">✕</button>
+          </div>
+          <div class="camrow"><span>لف</span><input type="range" id="cam-rot" min="-60" max="60" value="0"><b id="cam-rot-v">0°</b></div>
+          <div class="camrow"><span>زووم</span><input type="range" id="cam-zoom" min="60" max="160" value="100"><b id="cam-zoom-v">100%</b></div>
+          <div class="camrow"><span>ارتفاع</span><input type="range" id="cam-h" min="20" max="100" value="60"><b id="cam-h-v">60%</b></div>
+          <div class="cam-presets">
+            <button data-cam="play">زاوية اللعب</button>
+            <button data-cam="front">أمامي</button>
+            <button data-cam="side">جانبي</button>
+            <button data-cam="top">من فوق</button>
+          </div>
+          <div class="cam-actions">
+            <button id="cam-reset">رجّع الزاوية</button>
+            <button id="cam-lock">قفل الكاميرا</button>
+          </div>
+          <div class="cam-toggles">
+            <button class="row" id="panel-gfx"><span class="row__label">✨ جرافيك عالي</span><span class="switch" id="switch-gfx2" aria-hidden="true"><i></i></span></button>
+            <button class="row" id="panel-sound"><span class="row__label">🔊 الصوت</span><span class="switch" id="switch-sound2" aria-hidden="true"><i></i></span></button>
+          </div>
+          <div class="scene__panel-info" id="scene-info">٣ كرسي · ٢ خدمة · ١ مساعد</div>
+        </div>
+      </div>
+      <p class="scene__hint" id="scene-hint">دوس على أي مكان فاضي في المطعم وحط فلوسك — الجهاز هيتولد مكانه</p>
+
+      <div class="tabs" id="tabs">
+        <button class="tab is-on" data-tab="menu">المنيو</button>
+        <button class="tab" data-tab="staff">الفريق</button>
+        <button class="tab" data-tab="accounts">الحسابات</button>
+      </div>
+
+      <div class="tabpane is-on" id="pane-menu"></div>
+      <div class="tabpane" id="pane-staff"></div>
+      <div class="tabpane" id="pane-accounts"></div>
+
+      <button class="btn btn--primary btn--sticky" id="btn-day">شغّل اليوم</button>
+    </div>
+  </section>
+
+  <!-- ============ DAY ============ -->
+  <section class="screen screen--day" id="screen-day">
+    <header class="day__head">
+      <div class="day__clock"><b id="day-clock">9:00</b><small>ساعة المطعم</small></div>
+      <div class="day__coins"><span aria-hidden="true">💰</span><b id="day-income">0</b></div>
+    </header>
+    <div class="day__bar"><i id="day-progress"></i></div>
+    <div class="day__counters">
+      <div><b id="day-served">0</b><small>زبون اتخدم</small></div>
+      <div><b id="day-walk">0</b><small>مشي زعلان</small></div>
+      <div><b id="day-rep">0</b><small>سمعة</small></div>
+    </div>
+    <div class="day__floor" id="day-floor"></div>
+    <button class="link-btn link-btn--muted" id="btn-end-day">اقفل اليوم بدري</button>
+  </section>
+
+  <!-- ============ MAP ============ -->
+  <section class="screen screen--panel" id="screen-map">
+    <header class="panel__head">
+      <button class="icon-btn" data-back aria-label="رجوع">→</button>
+      <h2>فروع مصر</h2>
+      <div class="pill pill--coins pill--sm"><span aria-hidden="true">💰</span><b id="map-coins">0</b></div>
+    </header>
+    <div class="panel__body">
+      <p class="panel__lead">كل محافظة بتفتح لما تكسب فلوس كفاية <b>وتخلّص اللي قبلها</b>. الفرع اللي بتلعبه هو اللي بيعلّم عليه.</p>
+      <div class="map" id="map-grid"></div>
+      <div class="vault-head">
+        <b>خزاين الفروع</b>
+        <button class="btn btn--ghost btn--sm" id="btn-collect-all">اجمع الكل</button>
+      </div>
+      <div class="vaults" id="vault-list"></div>
+      <p class="fine">الفرع المتختّم بيورّد لوحده كل يوم لحد سقف خزنته. الفرع اللي لسه بتلعبه بياخد فلوسه على إيدك بس.</p>
+    </div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section class="screen screen--panel" id="screen-settings">
+    <header class="panel__head">
+      <button class="icon-btn" data-back aria-label="رجوع">→</button>
+      <h2>الإعدادات</h2>
+      <span class="pill pill--sm pill--ghost">v3.0</span>
+    </header>
+    <div class="panel__body">
+      <div class="rows">
+        <button class="row" id="set-sound">
+          <span class="row__label"><span aria-hidden="true">🔊</span> الصوت</span>
+          <span class="switch" id="switch-sound" aria-hidden="true"><i></i></span>
+        </button>
+        <button class="row" id="set-gfx">
+          <span class="row__label"><span aria-hidden="true">✨</span> جرافيك عالي</span>
+          <span class="switch" id="switch-gfx" aria-hidden="true"><i></i></span>
+        </button>
+        <a class="row" href="../privacy.html" target="_blank" rel="noopener">
+          <span class="row__label"><span aria-hidden="true">🔒</span> سياسة الخصوصية</span>
+          <span class="row__chev">›</span>
+        </a>
+        <button class="row row--danger" id="set-reset">
+          <span class="row__label"><span aria-hidden="true">🗑️</span> تصفير التقدم</span>
+          <span class="row__chev">›</span>
+        </button>
+      </div>
+      <p class="fine">التقدم بيتحفظ على جهازك لوحده. مفيش حسابات ولا بيانات بتطلع من الموبايل.<br>اللعبة شغالة أوفلاين بعد أول تحميل.</p>
+    </div>
+  </section>
+
+  <!-- ============ OVERLAYS ============ -->
+  <div class="overlay" id="ovl-report" aria-hidden="true">
+    <div class="card">
+      <div class="card__emoji" id="report-emoji">📊</div>
+      <h2>تقرير اليوم <span id="report-day">1</span></h2>
+      <div class="rows rows--summary">
+        <div class="row row--static"><span>زبائن اتخدموا</span><b id="report-served">0</b></div>
+        <div class="row row--static"><span>الدخل</span><b id="report-income">0</b></div>
+        <div class="row row--static"><span>تكلفة المكونات</span><b id="report-cost">0</b></div>
+        <div class="row row--static"><span>هدر مكونات</span><b id="report-waste">0</b></div>
+        <div class="row row--static"><span>أجور الفريق</span><b id="report-wages">0</b></div>
+        <div class="row row--static"><span>كهربا ومايه وإيجار</span><b id="report-over">0</b></div>
+        <div class="row row--static row--net"><span>صافي الربح</span><b id="report-profit">0</b></div>
+        <div class="row row--static"><span>السمعة</span><b id="report-rep">0</b></div>
+        <div class="row row--static" id="report-remit" hidden></div>
+      </div>
+      <button class="btn btn--primary" id="btn-report-ok">كمّل</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovl-dialog" aria-hidden="true">
+    <div class="card card--dialog">
+      <h3 id="dlg-title">متأكد؟</h3>
+      <p class="card__text" id="dlg-text"></p>
+      <button class="btn btn--primary" id="dlg-ok">أيوه</button>
+      <button class="link-btn link-btn--muted" id="dlg-cancel">إلغاء</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="./app.js"></script>
+  <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+  <script type="module" src="./scene3d.js"></script>
+</body>
+</html>
