@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <title>كشري — مطعم مصري</title>
-<meta name="description" content="لعبة مطعم كشري مصري: جهّز الطلبات، سلّق الحِلل، واكسب البقشيش.">
+<meta name="description" content="لعبة ألغاز مطابقة ومطعم كشري مصري: اجمع المكونات، اكسب فلوس، ورمّم مطعمك.">
 <meta name="theme-color" content="#A63A1B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -34,199 +34,81 @@
           <circle cx="77" cy="41" r="6" fill="#B23A1E"/>
           <path d="M24 62h72c0 20-16 36-36 36S24 82 24 62z" fill="#FFF8EA"/>
           <ellipse cx="60" cy="62" rx="36" ry="7" fill="#F1DFC0"/>
-          <path d="M24 62h72c0 20-16 36-36 36S24 82 24 62z" fill="#FFF8EA"/>
         </svg>
       </div>
       <h1 class="start__title">كشري</h1>
-      <p class="start__sub">مطعم مصري على قد إيدك — سلّق، جهّز، واكسب</p>
-
-      <button class="btn btn--primary btn--xl" id="btn-start">ابدأ</button>
+      <p class="start__sub">اطبخ المكونات، اكسب فلوس، ورمّم مطعمك</p>
 
       <div class="start__stats">
         <div class="start__stat"><b id="start-coins">0</b><small>جنيه</small></div>
-        <div class="start__stat"><b id="start-day">1</b><small>اليوم</small></div>
-        <div class="start__stat"><b id="start-served">0</b><small>زبون اتخدم</small></div>
+        <div class="start__stat"><b id="start-level">1</b><small>مستوى</small></div>
+        <div class="start__stat"><b id="start-stars">0</b><small>نجوم</small></div>
       </div>
 
+      <button class="btn btn--primary btn--xl" id="btn-play">العب</button>
       <div class="start__links">
-        <button class="link-btn" data-open="account">👤 الحساب</button>
-        <button class="link-btn" data-open="staff">🤝 الفريق</button>
-        <button class="link-btn" data-open="market">🧺 السوق</button>
-        <button class="link-btn" data-open="shop">🛒 المتجر</button>
+        <button class="link-btn" id="btn-reno">🏠 المطعم</button>
         <button class="link-btn" data-open="settings">⚙️ الإعدادات</button>
       </div>
       <p class="start__note">شغالة من غير نت · ثبّتها على الشاشة الرئيسية</p>
     </div>
   </section>
 
-  <!-- ============ BOIL / PREP DAY ============ -->
-  <section class="screen screen--panel" id="screen-boil">
-    <header class="panel__head">
-      <button class="icon-btn" data-back aria-label="رجوع">→</button>
-      <h2>تحضير اليوم <span id="boil-day">1</span></h2>
-      <div class="pill pill--coins pill--sm"><span aria-hidden="true">💰</span><b id="boil-coins">0</b></div>
-    </header>
-    <div class="panel__body">
-      <p class="panel__lead">اسلق اللي هتحتاجه قبل الزحمة. وقّف الحلة في النص الأخضر — لو فات الوقت هتتحرق.</p>
-      <div class="pots" id="pots"></div>
-      <div class="boil-actions">
-        <button class="btn btn--primary" id="btn-day-start">ابدأ اليوم</button>
-        <button class="link-btn link-btn--muted" data-open="market">محتاج تشتري مكونات؟ السوق</button>
-      </div>
-      <p class="fine">الحِلل المتاحة: <b id="pot-count">2</b> — بتزيد مع تقدم الأيام.</p>
-    </div>
-  </section>
-
-  <!-- ============ GAME ============ -->
-  <section class="screen screen--game" id="screen-game">
+  <!-- ============ LEVEL ============ -->
+  <section class="screen screen--level" id="screen-level">
     <header class="hud">
       <div class="hud__top">
+        <div class="pill pill--moves"><span aria-hidden="true">↔️</span><b id="hud-moves">18</b></div>
         <div class="pill pill--coins"><span aria-hidden="true">💰</span><b id="hud-coins">0</b></div>
-        <div class="pill pill--hearts" id="hud-hearts-wrap"><span aria-hidden="true">❤️</span><b id="hud-hearts">3</b></div>
         <button class="pill pill--icon" id="btn-sound" aria-label="الصوت">🔇</button>
       </div>
-      <div class="hud__day">
-        <span class="hud__day-label">اليوم <b id="hud-day">1</b></span>
-        <div class="bar bar--goal"><i id="hud-progress"></i></div>
-        <span class="hud__day-count" id="hud-goal">0/4</span>
+      <div class="goal" id="goal">
+        <span class="goal__label">المطلوب</span>
+        <span class="goal__icon" id="goal-icon"></span>
+        <b id="goal-count">0/12</b>
+        <div class="bar bar--goal"><i id="goal-bar"></i></div>
       </div>
     </header>
 
-    <main class="floor" id="floor">
-      <div class="menu-wall" id="menu-wall"></div>
-      <div class="floor__grid" id="floor-grid"></div>
-      <div class="floor__hint" id="floor-hint">دوس على الزبون عشان تجهّز طلبه</div>
+    <main class="board-wrap">
+      <div class="board" id="board"></div>
+      <div class="board__hint" id="board-hint">بدّل بلاطتين جنب بعض عشان تعمل ٣ أو أكتر</div>
     </main>
-
-    <div class="staff-row" id="staff-row"></div>
-
-    <nav class="tray" id="tray">
-      <button class="tray__btn" data-open="market"><span>🧺</span>السوق<i class="dot" id="tray-dot" hidden></i></button>
-      <button class="tray__btn" data-open="staff"><span>🤝</span>الفريق</button>
-      <button class="tray__btn" data-open="upgrades"><span>🛠️</span>المطبخ</button>
-      <button class="tray__btn" data-open="shop"><span>🛒</span>المتجر</button>
-      <button class="tray__btn" data-open="settings"><span>⚙️</span>إعدادات</button>
-    </nav>
-
-    <!-- prep sheet -->
-    <div class="sheet" id="prep" aria-hidden="true">
-      <div class="sheet__grab"></div>
-      <div class="sheet__head">
-        <div class="sheet__who">
-          <span class="sheet__face" id="prep-face">🧑🏽</span>
-          <div>
-            <b id="prep-dish">كشري</b>
-            <small id="prep-step-label">خطوة 1 من 4</small>
-          </div>
-        </div>
-        <button class="icon-btn" id="prep-close" aria-label="إلغاء">✕</button>
-      </div>
-
-      <div class="sheet__order" id="prep-order">صلصة</div>
-
-      <div class="sheet__pat">
-        <span class="sheet__pat-label" id="prep-mood">مستني</span>
-        <div class="bar bar--patience"><i id="prep-patience"></i></div>
-      </div>
-
-      <div class="steps" id="prep-steps"></div>
-
-      <div class="toppings" id="prep-toppings"></div>
-
-      <div class="action">
-        <button class="action__btn" id="prep-action">
-          <span class="action__icon" id="prep-icon">🔪</span>
-        </button>
-        <div class="track" id="prep-track">
-          <div class="track__zone" id="prep-zone"></div>
-          <div class="track__fill" id="prep-fill"></div>
-          <div class="track__marker" id="prep-marker"></div>
-        </div>
-        <p class="action__hint" id="prep-hint">دوس على الزرار عشان تقطّع</p>
-      </div>
-    </div>
   </section>
 
-  <!-- ============ STAFF ============ -->
-  <section class="screen screen--panel" id="screen-staff">
+  <!-- ============ RENO ============ -->
+  <section class="screen screen--panel" id="screen-reno">
     <header class="panel__head">
       <button class="icon-btn" data-back aria-label="رجوع">→</button>
-      <h2>الفريق</h2>
-      <div class="pill pill--coins pill--sm"><span aria-hidden="true">💰</span><b id="staff-coins">0</b></div>
+      <h2>المطعم</h2>
+      <div class="pill pill--coins pill--sm"><span aria-hidden="true">💰</span><b id="reno-coins">0</b></div>
     </header>
     <div class="panel__body">
-      <p class="panel__lead">مساعدين بأجر يومي بيتخصم من مكسب اليوم. هما بيساعدوا، بس الشغل الأساسي يفضل عليك.</p>
-      <div class="cards" id="staff-list"></div>
-      <p class="fine">أجور النهاردة: <b id="staff-salary">0</b> جنيه — بتتخصم آخر اليوم.</p>
-    </div>
-  </section>
-
-  <!-- ============ ACCOUNT ============ -->
-  <section class="screen screen--panel" id="screen-account">
-    <header class="panel__head">
-      <button class="icon-btn" data-back aria-label="رجوع">→</button>
-      <h2>الحساب</h2>
-      <span class="pill pill--sm pill--ghost">ضيف</span>
-    </header>
-    <div class="panel__body">
-      <div class="account-card">
-        <div class="account-ava">👤</div>
-        <div>
-          <b id="account-name">بتلعب كضيف</b>
-          <small id="account-sub">تقدمك محفوظ على الجهاز ده بس</small>
-        </div>
+      <div class="scene" id="scene">
+        <svg viewBox="0 0 320 180" class="scene__svg" aria-hidden="true">
+          <rect x="0" y="0" width="320" height="180" fill="#F3E3C6"/>
+          <rect x="0" y="120" width="320" height="60" fill="#D9C39C"/>
+          <g class="layer" id="l-kitchen">
+            <rect x="18" y="86" width="74" height="36" rx="6" fill="#B9A17C"/>
+            <rect x="24" y="70" width="26" height="18" rx="4" fill="#8C7A63"/>
+            <circle cx="66" cy="76" r="10" fill="#A63A1B"/>
+            <circle cx="80" cy="78" r="7" fill="#D99A2B"/>
+          </g>
+          <g class="layer" id="l-hall">
+            <rect x="120" y="104" width="52" height="6" rx="3" fill="#8C5A2B"/>
+            <rect x="126" y="110" width="6" height="18" fill="#8C5A2B"/>
+            <rect x="160" y="110" width="6" height="18" fill="#8C5A2B"/>
+            <rect x="196" y="104" width="52" height="6" rx="3" fill="#8C5A2B"/>
+            <rect x="202" y="110" width="6" height="18" fill="#8C5A2B"/>
+            <rect x="236" y="110" width="6" height="18" fill="#8C5A2B"/>
+          </g>
+          <g class="layer" id="l-front">
+            <rect x="0" y="0" width="320" height="26" fill="#A63A1B"/>
+            <text x="160" y="19" text-anchor="middle" font-family="Cairo, sans-serif" font-size="15" font-weight="800" fill="#FFF3D8">مطعم كشري</text>
+          </g>
+        </svg>
       </div>
-      <div class="rows rows--summary">
-        <div class="row row--static"><span>الفلوس</span><b id="account-coins">0</b></div>
-        <div class="row row--static"><span>اليوم</span><b id="account-day">1</b></div>
-        <div class="row row--static"><span>زبائن اتخدموا</span><b id="account-served">0</b></div>
-      </div>
-      <button class="btn btn--primary" id="btn-google" style="margin-top:14px">سجّل بجوجل</button>
-      <button class="link-btn link-btn--muted" id="btn-guest" style="margin-top:6px">العب كضيف</button>
-      <p class="fine">التسجيل هيتوصل في تحديث جاي. لحد ساعتها تقدمك محفوظ على الجهاز، وأول ما تسجّل هيتزامن مع حسابك ويفضل معاك على أي تليفون.</p>
-    </div>
-  </section>
-
-  <!-- ============ MARKET ============ -->
-  <section class="screen screen--panel" id="screen-market">
-    <header class="panel__head">
-      <button class="icon-btn" data-back aria-label="رجوع">→</button>
-      <h2>السوق والمخزن</h2>
-      <div class="pill pill--coins pill--sm"><span aria-hidden="true">💰</span><b id="market-coins">0</b></div>
-    </header>
-    <div class="panel__body">
-      <p class="panel__lead">كل شحنة بتاخد من المخزن. اللي بيقرّب يخلص بيبقى لونه أحمر.</p>
-      <div class="market" id="market-list"></div>
-      <p class="fine">المسلوق بيدخل «جاهز للخدمة». اللي مش مسلوق بيتسلق في شاشة التحضير قبل اليوم، أو «على السريع» وسط الزحمة.</p>
-    </div>
-  </section>
-
-  <!-- ============ UPGRADES ============ -->
-  <section class="screen screen--panel" id="screen-upgrades">
-    <header class="panel__head">
-      <button class="icon-btn" data-back aria-label="رجوع">→</button>
-      <h2>المطبخ</h2>
-      <div class="pill pill--coins pill--sm"><span aria-hidden="true">💰</span><b id="up-coins">0</b></div>
-    </header>
-    <div class="panel__body">
-      <p class="panel__lead">طوّر مطبخك عشان تجهّز أسرع وتكسب أكتر.</p>
-      <div class="cards" id="upgrade-list"></div>
-      <h3 class="section-title">قائمة الأطباق</h3>
-      <div class="dishes" id="dish-list"></div>
-    </div>
-  </section>
-
-  <!-- ============ SHOP ============ -->
-  <section class="screen screen--panel" id="screen-shop">
-    <header class="panel__head">
-      <button class="icon-btn" data-back aria-label="رجوع">→</button>
-      <h2>المتجر</h2>
-      <div class="pill pill--coins pill--sm"><span aria-hidden="true">💰</span><b id="shop-coins">0</b></div>
-    </header>
-    <div class="panel__body">
-      <p class="panel__lead">حاجات بسيطة تخلي اللعب أمتع. الدفع هيتوصل بمتجر Google Play.</p>
-      <div class="cards" id="shop-list"></div>
-      <p class="fine">الشراء الداخلي لسه بلاسهولدر في النسخة الأولى.</p>
+      <div class="reno-list" id="reno-list"></div>
     </div>
   </section>
 
@@ -235,17 +117,13 @@
     <header class="panel__head">
       <button class="icon-btn" data-back aria-label="رجوع">→</button>
       <h2>الإعدادات</h2>
-      <span class="pill pill--sm pill--ghost">v1.1</span>
+      <span class="pill pill--sm pill--ghost">v2.0</span>
     </header>
     <div class="panel__body">
       <div class="rows">
         <button class="row" id="set-sound">
           <span class="row__label"><span aria-hidden="true">🔊</span> الصوت</span>
           <span class="switch" id="switch-sound" aria-hidden="true"><i></i></span>
-        </button>
-        <button class="row" data-open="account">
-          <span class="row__label"><span aria-hidden="true">👤</span> الحساب</span>
-          <span class="row__chev">›</span>
         </button>
         <a class="row" href="./privacy.html" target="_blank" rel="noopener">
           <span class="row__label"><span aria-hidden="true">🔒</span> سياسة الخصوصية</span>
@@ -257,45 +135,39 @@
         </button>
       </div>
       <p class="fine">التقدم بيتحفظ على جهازك لوحده. مفيش حسابات ولا بيانات بتطلع من الموبايل.<br>اللعبة شغالة أوفلاين بعد أول تحميل.</p>
-      <p class="fine fine--muted">الإعلانات والشراء الداخلي لسه أماكن فاضية (بلاسهولدر) في النسخة دي.</p>
     </div>
   </section>
 
   <!-- ============ OVERLAYS ============ -->
-  <div class="overlay" id="ovl-ad" aria-hidden="true">
-    <div class="card card--ad">
-      <span class="ad-badge">إعلان</span>
-      <div class="ad-art" id="ad-art">📺</div>
-      <h3 id="ad-title">مكان إعلان مكافأة</h3>
-      <p id="ad-text">هنا هيظهر إعلان AdMob المكافئ.</p>
-      <div class="ad-timer" id="ad-timer">3</div>
-      <button class="btn btn--primary" id="ad-claim" disabled>استلم المكافأة</button>
-      <button class="link-btn link-btn--muted" id="ad-cancel">إلغاء</button>
-    </div>
-  </div>
-
-  <div class="overlay" id="ovl-day" aria-hidden="true">
+  <div class="overlay" id="ovl-win" aria-hidden="true">
     <div class="card">
       <div class="card__emoji">🎉</div>
-      <h2>خلصت اليوم <span id="day-num">1</span></h2>
+      <h2>المستوى خلص</h2>
+      <div class="stars" id="win-stars"><span>★</span><span>★</span><span>★</span></div>
       <div class="rows rows--summary">
-        <div class="row row--static"><span>زبائن اتخدموا</span><b id="day-served">0</b></div>
-        <div class="row row--static"><span>فلوس النهاردة</span><b id="day-coins">0</b></div>
-        <div class="row row--static"><span>أعلى بقشيش</span><b id="day-best">0</b></div>
-        <div class="row row--static" id="day-salary-row" hidden><span>أجور الفريق</span><b id="day-salary">0</b></div>
+        <div class="row row--static"><span>الفلوس</span><b id="win-coins">0</b></div>
+        <div class="row row--static"><span>النقاط</span><b id="win-score">0</b></div>
       </div>
-      <button class="btn btn--ghost" id="btn-double">🎬 شاهد إعلان وخد مضاعف الأرباح</button>
-      <button class="btn btn--primary" id="btn-next-day">اليوم اللي بعده</button>
+      <button class="btn btn--primary" id="btn-win-reno">🏠 رمّم المطعم</button>
+      <button class="link-btn link-btn--muted" id="btn-win-next">المستوى اللي بعده</button>
     </div>
   </div>
 
-  <div class="overlay" id="ovl-fail" aria-hidden="true">
+  <div class="overlay" id="ovl-lose" aria-hidden="true">
     <div class="card">
-      <div class="card__emoji">😵</div>
-      <h2>القلوب خلصت</h2>
-      <p class="card__text">الزباين زعلوا ومشيو. تقدر تاخد قلب وتكمل اليوم، أو تبدأه من الأول.</p>
-      <button class="btn btn--ghost" id="btn-heart">🎬 شاهد إعلان وخد قلب</button>
-      <button class="btn btn--primary" id="btn-restart-day">ابدأ اليوم من الأول</button>
+      <div class="card__emoji">😅</div>
+      <h2>الحركات خلصت</h2>
+      <p class="card__text">لسه محتاج <b id="lose-left">0</b> من المكوّن. جرّب تاني.</p>
+      <button class="btn btn--primary" id="btn-retry">جرّب تاني</button>
+      <button class="link-btn link-btn--muted" id="btn-lose-home">الرئيسية</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovl-story" aria-hidden="true">
+    <div class="card card--story">
+      <div class="story__who" id="story-who">الشيف</div>
+      <p class="story__text" id="story-text"></p>
+      <button class="btn btn--primary" id="story-next">التالي</button>
     </div>
   </div>
 
@@ -309,7 +181,6 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <div class="coins-fly" id="coins-fly"></div>
 </div>
 
 <script src="./app.js"></script>
