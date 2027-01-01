@@ -23,7 +23,7 @@ let dragState = null;
 let canvasEl = null, spotObjects = {}, hitList = [], onTap = null, raf = 0;
 let chef = null, helpers = [], steamPuffs = [], running = false;
 let charTemplate = null, charLoading = false, mixers = [], customers = [], customerTimer = 4, charScale = 1, floorMesh = null;
-let dayActors = [], dayMode = false, chefWalk = 0, camSaved = null, onServe = null;
+let dayActors = [], dayMode = false, chefWalk = 0, camSaved = null, onServe = null, prep = null;
 
 const COL = {
   wall: 0xF6DFB4, wallLow: 0xC98B52, floorA: 0xC9A26E, floorB: 0xB8905C,
@@ -433,6 +433,7 @@ function init(canvas, opts) {
   scene.add(dir);
 
   buildRoom();
+  buildPrep();
 
   loadCharacters(() => {
     chef = makeCharacter(0xFFFDF7, { height: 1.8, chef: true });
@@ -464,6 +465,30 @@ function init(canvas, opts) {
   window.addEventListener('resize', resize);
   animate();
   return true;
+}
+
+function buildPrep() {
+  if (prep || !scene) return;
+  const g = new THREE.Group();
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.24, 0.05, 20), stdMat(0xFFFDF7, { roughness: 0.35 }));
+  plate.castShadow = true;
+  g.add(plate);
+  const bitCols = [0xE0B24A, 0xC0392B, 0x7BA05B];
+  const bits = bitCols.map((col) => {
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), stdMat(col, { roughness: 0.65 }));
+    b.castShadow = true;
+    g.add(b);
+    return b;
+  });
+  const steam = [0, 1, 2].map(() => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 8),
+      new THREE.MeshStandardMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.3, roughness: 1 }));
+    g.add(m);
+    return m;
+  });
+  g.position.set(-0.85, 1.15, -1.02);
+  scene.add(g);
+  prep = { g: g, plate: plate, bits: bits, steam: steam, t: 0 };
 }
 
 function clampNum(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -574,6 +599,17 @@ function setPreset(name) {
 
 function setLock(v) { cam.locked = !!v; }
 
+function prepCloseup(on) {
+  if (on) {
+    cam.theta = 0.10; cam.phi = 0.74; cam.radius = 7.6;
+    cam.target.set(-0.55, 1.18, -1.2);
+  } else {
+    cam.theta = 0.20; cam.phi = 0.60; cam.radius = 22.0;
+    cam.target.set(-0.6, 0.95, 0.5);
+  }
+  applyCamera();
+}
+
 function getCamera() {
   return { theta: cam.theta, phi: cam.phi, radius: cam.radius, locked: cam.locked };
 }
@@ -647,12 +683,49 @@ const SEAT_POS = [
   { x: -2.2, z: -0.5 }, { x: -1.1, z: -0.5 }, { x: 0.0, z: -0.5 }, { x: 1.1, z: -0.5 }, { x: 2.2, z: -0.5 }
 ];
 const QUEUE_POS = [
-  { x: -2.4, z: 1.35 }, { x: -1.6, z: 1.35 }, { x: -0.8, z: 1.35 }, { x: 0.0, z: 1.35 },
-  { x: 0.8, z: 1.35 }, { x: 1.6, z: 1.35 }, { x: 2.4, z: 1.35 },
-  { x: -2.4, z: 2.15 }, { x: -1.6, z: 2.15 }, { x: -0.8, z: 2.15 }, { x: 0.0, z: 2.15 },
-  { x: 0.8, z: 2.15 }, { x: 1.6, z: 2.15 }, { x: 2.4, z: 2.15 }
+  { x: -2.4, z: 1.35 }, { x: -1.6, z: 1.35 }, { x: -0.8, z: 1.35 }, { x: 0.0, z: 1.35 }, { x: 0.8, z: 1.35 }, { x: 1.6, z: 1.35 }, { x: 2.4, z: 1.35 },
+  { x: -2.4, z: 2.15 }, { x: -1.6, z: 2.15 }, { x: -0.8, z: 2.15 }, { x: 0.0, z: 2.15 }, { x: 0.8, z: 2.15 }, { x: 1.6, z: 2.15 }, { x: 2.4, z: 2.15 },
+  { x: -2.4, z: 2.95 }, { x: -1.6, z: 2.95 }, { x: -0.8, z: 2.95 }, { x: 0.0, z: 2.95 }, { x: 0.8, z: 2.95 }, { x: 1.6, z: 2.95 }, { x: 2.4, z: 2.95 },
+  { x: -2.4, z: 3.75 }, { x: -1.6, z: 3.75 }, { x: -0.8, z: 3.75 }, { x: 0.0, z: 3.75 }, { x: 0.8, z: 3.75 }, { x: 1.6, z: 3.75 }, { x: 2.4, z: 3.75 }
 ];
 const DAY_TINTS = [0xE2A76F, 0xC98B5E, 0xF0C79B, 0xB9784A, 0xD9A06B, 0xE8B98A];
+
+function startExit(c, mood) {
+  if (!c || c.userData.leaving) return;
+  c.userData.leaving = performance.now();
+  c.userData.mood = mood || 'happy';
+  c.userData.seated = false;
+  c.userData.actorIndex = -1;
+  c.userData.tx = -3.5 - Math.random() * 0.4;
+  c.userData.tz = 3.4 + Math.random() * 0.4;
+  c.userData.gone = 0;
+}
+
+function customerLeft(idx, mood) {
+  const c = dayActors[idx];
+  if (!c || !c.visible) return;
+  startExit(c, mood || 'happy');
+}
+
+function sadVisitor() {
+  let c = dayActors.find((a) => !a.visible && !a.userData.leaving);
+  if (!c) {
+    c = makeCharacter(DAY_TINTS[dayActors.length % DAY_TINTS.length], { height: 1.74 });
+    scene.add(c);
+    dayActors.push(c);
+  }
+  c.visible = true;
+  c.position.set(-2.4, 0, 2.7);
+  c.rotation.set(0.16, Math.PI, 0);
+  c.userData.actorIndex = -1;
+  c.userData.seated = false;
+  c.userData.moving = true;
+  c.userData.leaving = performance.now();
+  c.userData.mood = 'sad';
+  c.userData.gone = 0;
+  c.userData.tx = -3.7;
+  c.userData.tz = 3.6;
+}
 
 function setDay(day) {
   if (!scene) return;
@@ -660,8 +733,8 @@ function setDay(day) {
   if (!!day !== wasDay) {
     if (day) {
       camSaved = { theta: cam.theta, phi: cam.phi, radius: cam.radius, target: cam.target.clone() };
-      cam.theta = 0.30; cam.phi = 0.60; cam.radius = 21.0;
-      cam.target.set(0.0, 0.95, 0.55);
+      cam.theta = 0.20; cam.phi = 0.60; cam.radius = 22.0;
+      cam.target.set(-0.6, 0.95, 0.5);
     } else if (camSaved) {
       cam.theta = camSaved.theta; cam.phi = camSaved.phi; cam.radius = camSaved.radius; cam.target.copy(camSaved.target);
     }
@@ -669,46 +742,79 @@ function setDay(day) {
   }
   const act = day ? (day.active || []) : [];
   const q = day ? (day.queue || []) : [];
-  const total = act.length + q.length;
   dayMode = !!day;
   if (spotObjects.staff && spotObjects.staff.group) spotObjects.staff.group.visible = !day;
-  while (dayActors.length < total) {
+  const want = [];
+  act.forEach((c, i) => want.push({ seated: true, pos: SEAT_POS[i % SEAT_POS.length] }));
+  q.forEach((c, i) => want.push({ seated: false, pos: QUEUE_POS[i % QUEUE_POS.length] }));
+  const pool = dayActors.filter((c) => !c.userData.leaving);
+  while (pool.length < want.length) {
     const i = dayActors.length;
-    const c = makeCharacter(DAY_TINTS[i % DAY_TINTS.length], { height: 1.74 });
-    c.visible = false;
-    c.userData.tx = -3.2; c.userData.tz = 2.8;
-    c.position.set(-3.2 + (i % 3) * 0.35, 0, 2.8);
-    scene.add(c);
-    dayActors.push(c);
+    const nc = makeCharacter(DAY_TINTS[i % DAY_TINTS.length], { height: 1.74 });
+    nc.visible = false;
+    nc.userData.tx = -3.2; nc.userData.tz = 2.8;
+    nc.position.set(-3.2 + (i % 3) * 0.35, 0, 2.8);
+    scene.add(nc);
+    dayActors.push(nc);
+    pool.push(nc);
   }
-  dayActors.forEach((c, i) => {
-    const isActive = i < act.length;
-    const on = i < total;
-    if (!on) {
-      if (c.visible && !c.userData.leaving) {
-        c.userData.leaving = performance.now();
-        c.userData.tx = -3.3; c.userData.tz = 2.9;
-        c.userData.seated = false;
-      }
+  pool.forEach((c, i) => {
+    const w = want[i];
+    if (!w) {
+      if (c.visible && !c.userData.leaving) { startExit(c, 'happy'); }
       return;
     }
-    c.userData.leaving = 0;
     c.userData.actorIndex = i;
     c.visible = true;
-    const p = isActive ? SEAT_POS[i % SEAT_POS.length] : QUEUE_POS[(i - act.length) % QUEUE_POS.length];
-    c.userData.tx = p.x;
-    c.userData.tz = p.z;
-    c.userData.seated = isActive;
+    c.rotation.x = 0;
+    c.userData.tx = w.pos.x;
+    c.userData.tz = w.pos.z;
+    c.userData.seated = w.seated;
   });
   if (!day) {
-    dayActors.forEach((c) => { c.visible = false; c.position.set(-2.6, 0, 3.2); });
+    dayActors.forEach((c) => {
+      c.visible = false;
+      c.userData.leaving = 0;
+      c.userData.gone = 0;
+      c.userData.mood = '';
+      c.rotation.x = 0;
+      c.position.set(-2.6, 0, 3.2);
+    });
   }
 }
 
 function updateDayActors(dt) {
+  const now = performance.now();
   dayActors.forEach((c) => {
     if (!c.visible) return;
-    if (c.userData.leaving && performance.now() - c.userData.leaving > 2600) { c.visible = false; c.userData.leaving = 0; return; }
+    if (c.userData.leaving) {
+      const ex = c.userData.tx - c.position.x;
+      const ez = c.userData.tz - c.position.z;
+      const ed = Math.hypot(ex, ez);
+      const sad = c.userData.mood === 'sad';
+      if (ed > 0.07) {
+        const sp = Math.min((sad ? 1.5 : 2.7) * dt, ed);
+        c.position.x += (ex / ed) * sp;
+        c.position.z += (ez / ed) * sp;
+        c.rotation.y = Math.atan2(ex, ez);
+        c.userData.moving = true;
+        c.userData.gone = 0;
+      } else {
+        c.userData.moving = false;
+        if (!c.userData.gone) c.userData.gone = now;
+      }
+      c.rotation.x = sad ? 0.17 : 0;
+      c.position.y = sad ? 0 : Math.abs(Math.sin(now / 170)) * 0.085;
+      if (c.userData.gone && now - c.userData.gone > 320) {
+        c.visible = false;
+        c.userData.leaving = 0;
+        c.userData.gone = 0;
+        c.userData.mood = '';
+        c.rotation.x = 0;
+        c.position.set(-3.2, 0, 2.8);
+      }
+      return;
+    }
     const dx = c.userData.tx - c.position.x;
     const dz = c.userData.tz - c.position.z;
     const d = Math.hypot(dx, dz);
@@ -721,6 +827,7 @@ function updateDayActors(dt) {
     } else {
       c.userData.moving = false;
       c.rotation.y = Math.PI;
+      c.position.y = 0;
     }
   });
   if (dayMode && chef) {
@@ -734,6 +841,27 @@ function updateDayActors(dt) {
     chef.userData.moving = Math.abs(x - chef.position.x) > 0.12;
     chef.userData.cook = busy;
     chef.position.y = busy ? Math.abs(Math.sin(chefWalk * 5.5)) * 0.035 : 0;
+    if (prep) {
+      prep.t += dt;
+      const cyc = 3.0;
+      const ph = (prep.t % cyc) / cyc;
+      const slide = Math.sin(ph * Math.PI * 2);
+      prep.plate.position.x = slide * 0.40;
+      prep.plate.position.z = 0.06 + Math.cos(ph * Math.PI * 2) * 0.05;
+      prep.plate.rotation.y = ph * 1.2;
+      prep.bits.forEach((b, i) => {
+        const q2 = (ph + i * 0.16) % 1;
+        const hop = Math.sin(q2 * Math.PI);
+        b.position.set(prep.plate.position.x + (i - 1) * 0.15, 0.12 + hop * 0.22, prep.plate.position.z + 0.03);
+        b.rotation.y = q2 * 6;
+        b.visible = busy || true;
+      });
+      prep.steam.forEach((st, i) => {
+        const q3 = (ph * 1.3 + i * 0.33) % 1;
+        st.position.set((i - 1) * 0.15, 0.16 + q3 * 0.75, 0.04);
+        st.material.opacity = 0.30 * (1 - q3);
+      });
+    }
   }
 }
 
@@ -755,7 +883,7 @@ function animate() {
   Object.keys(spotObjects).forEach((k) => {
     (spotObjects[k].people || []).forEach((pp) => swing(pp, false, pp.userData.phase || 0, 0.15));
   });
-  if (chef) swing(chef, false, 0, 0.12);
+  if (chef) swing(chef, dayMode, 0, dayMode ? 0.42 : 0.12);
   Object.keys(spotObjects).forEach((k) => {
     const e = spotObjects[k];
     if (e.marker) {
@@ -844,5 +972,5 @@ function debugInfo() {
     cam: getCamera()
   };
 }
-window.Scene3D = { init, sync, setGfx, setActive, setTapHandler, debugProject, setCamera, setPreset, setLock, getCamera, debugInfo, spawnNow: () => spawnCustomer(), setDay, resize, dayAnchors, project, setServeHandler };
+window.Scene3D = { init, sync, setGfx, setActive, setTapHandler, debugProject, setCamera, setPreset, setLock, getCamera, debugInfo, spawnNow: () => spawnCustomer(), setDay, resize, dayAnchors, project, setServeHandler, prepCloseup, customerLeft, sadVisitor, prepInfo: () => (prep ? { t: +prep.t.toFixed(2), plateX: +prep.plate.position.x.toFixed(2) } : null) };
 window.dispatchEvent(new Event('scene3d-ready'));

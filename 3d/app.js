@@ -875,6 +875,7 @@
       return;
     }
     D.walk++;
+    if (is3D()) { try { if (window.Scene3D && window.Scene3D.sadVisitor) window.Scene3D.sadVisitor(); } catch (e) {} }
     S.rep = clamp(S.rep - 0.5, 0, 100);
     el.dayWalk.textContent = D.walk;
     el.dayRep.textContent = Math.round(S.rep);
@@ -882,6 +883,12 @@
   }
 
   function serve(c) {
+    if (is3D()) {
+      try {
+        const idx = D.active.indexOf(c);
+        if (idx >= 0 && window.Scene3D && window.Scene3D.customerLeft) window.Scene3D.customerLeft(idx, 'happy');
+      } catch (e) {}
+    }
     D.active = D.active.filter((x) => x !== c);
     if (D.queue.length && D.active.length < slots()) {
       const next = D.queue.shift();
