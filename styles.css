@@ -106,7 +106,8 @@ b,strong{font-weight:800}
 }
 .pill--sm{font-size:13px;padding:5px 10px}
 .pill--ghost{background:transparent;box-shadow:none;color:var(--muted)}
-.pill--icon{margin-inline-start:auto;padding:7px 11px;font-size:16px}
+.pill--icon{padding:7px 11px;font-size:16px}
+.hud__top .pill--icon:first-of-type{margin-inline-start:auto}
 .pill--hearts.is-low{border-color:#F6C9C9;background:#FFF3F3}
 .hud__day{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--ink-2)}
 .hud__day-label b{color:var(--brand)}

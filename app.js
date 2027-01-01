@@ -452,6 +452,15 @@
     $('#btn-lose-home').addEventListener('click', () => { el.ovlLose.classList.remove('is-open'); showScreen('start'); });
     el.storyNext.addEventListener('click', nextStoryLine);
 
+    $('#btn-home').addEventListener('click', () => {
+      if (!playing) { showScreen('start'); return; }
+      confirmDialog('تطلع للرئيسية؟', 'المستوى هيتلغي ومش هتاخد فلوسه.').then((ok) => {
+        if (!ok) return;
+        playing = false;
+        showScreen('start');
+      });
+    });
+
     el.btnSound.addEventListener('click', () => {
       S.sound = !S.sound; save(); renderSettings();
       el.btnSound.textContent = S.sound ? '🔊' : '🔇';
