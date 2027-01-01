@@ -281,7 +281,8 @@ function updateCustomers(dt) {
       setAnim(c, 'idle');
       return;
     }
-    const target = u.path[u.leg];
+    const target = u.path && u.path[u.leg];
+    if (!target || !c.position) { u.done = true; return; }
     const dir = new THREE.Vector3().subVectors(target, c.position);
     dir.y = 0;
     const dist = dir.length();
