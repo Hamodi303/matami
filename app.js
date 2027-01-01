@@ -31,7 +31,7 @@
     { id: 'kettle', name: 'غلاية', x: 290, y: 112, cost: 150, max: 3, eff: 'الزباين تيجي أسرع' },
     { id: 'tables', name: 'طاولات',       x: 46,  y: 214, cost: 200, max: 3, eff: 'مكان لزبون زيادة' },
     { id: 'cashier', name: 'كاشير',       x: 296, y: 214, cost: 250, max: 3, eff: 'الخدمة أسرع ٨٪ لكل مستوى' },
-    { id: 'staff',  name: 'خانة المساعدين', x: 100, y: 232, cost: 0, max: 3, kind: 'staff' }
+    { id: 'staff',  name: 'المساعدين', x: 100, y: 208, cost: 0, max: 3, kind: 'staff' }
   ];
   const SPOT_BY = {};
   SPOTS.forEach((s2) => { SPOT_BY[s2.id] = s2; });
@@ -476,26 +476,40 @@
   function renderScene() {
     const g = document.getElementById('spots');
     if (!g) return;
+    const T = (x, y, txt, size, fill, weight) =>
+      '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="Cairo, sans-serif" font-size="' + size +
+      '" font-weight="' + (weight || 800) + '" fill="' + fill + '" stroke="#FFF7E8" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round">' + txt + '</text>';
     let html = '';
     SPOTS.forEach((sp) => {
       const isStaff = sp.kind === 'staff';
       const lvl = isStaff ? staffCount() : eqLvl(sp.id);
       const maxed = !isStaff && lvl >= sp.max;
-      let price = 0;
-      if (isStaff) {
-        const role = staffRoleNext();
-        price = role ? ST_BY[role].wage * 2 : 0;
-      } else {
-        price = lvl ? upCost(sp, lvl) : sp.cost;
-      }
-      const canAfford = !isStaff ? S.coins >= price : (staffRoleNext() ? S.coins >= price : false);
-      const label = isStaff
-        ? (staffRoleNext() ? ST_BY[staffRoleNext()].name + ' · ' + price : 'الفريق كامل')
-        : (lvl ? sp.name : '+' + price);
+      const role = isStaff ? staffRoleNext() : null;
+      const price = isStaff ? (role ? ST_BY[role].wage * 2 : 0) : (lvl ? upCost(sp, lvl) : sp.cost);
+      const canAfford = isStaff ? (role ? S.coins >= price : false) : S.coins >= price;
       html += '<g class="spot' + (lvl ? ' is-built' : ' is-empty') + (canAfford && !maxed ? ' can-buy' : '') +
         '" data-spot="' + sp.id + '" transform="translate(' + sp.x + ',' + sp.y + ')">' +
         '<circle class="spot__hit" r="24" fill="transparent"/>';
-      if (lvl) {
+
+      if (isStaff) {
+        if (lvl) {
+          let fig = '';
+          const roles = ['waiter', 'cashier', 'chef'];
+          for (let i = 0; i < lvl; i++) {
+            const dx = (i - (lvl - 1) / 2) * 16;
+            fig += '<g transform="translate(' + dx + ',2) scale(.42)">' + personSvg(roles[i % roles.length]) + '</g>';
+          }
+          html += fig + T(0, -36, lvl + ' مساعد', 9, '#14513D');
+        } else if (role) {
+          html += '<circle r="15" fill="rgba(255,253,247,.72)" stroke="#C9A98A" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+            T(0, 4, '+', 14, '#B39C88') +
+            T(0, -31, ST_BY[role].name, 9, '#14513D') +
+            T(0, -20, price + '+', 9.5, '#A8710F');
+        } else {
+          html += '<circle r="15" fill="rgba(255,253,247,.72)" stroke="#C9A98A" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+            T(0, 4, '✓', 13, '#1F5E4A') + T(0, -22, 'الفريق كامل', 9, '#14513D');
+        }
+      } else if (lvl) {
         const steamy = (sp.id === 'pots' || sp.id === 'kettle' || sp.id === 'lentil' || sp.id === 'grill');
         html += '<g class="spot__dev" filter="url(#fSoft)">' + deviceSvg(sp.id) + '</g>';
         if (sp.id === 'cashier') html += '<rect class="fx-shine" x="-14" y="-1" width="11" height="7" rx="3" fill="url(#gSpec)"/>';
@@ -503,25 +517,14 @@
           html += '<g class="fx-steam" pointer-events="none">' +
             '<ellipse cx="-5" cy="-12" rx="4" ry="5"/><ellipse cx="0" cy="-18" rx="3.4" ry="4.4"/><ellipse cx="5" cy="-24" rx="2.6" ry="3.6"/></g>';
         }
-        if (!isStaff) {
-          let pips = '';
-          for (let i = 0; i < sp.max; i++) pips += '<circle cx="' + (-10 + i * 10) + '" cy="20" r="2.6" fill="' + (i < lvl ? '#A63A1B' : '#E0D0BB') + '"/>';
-          html += pips;
-        } else {
-          let fig = '';
-          const roles = ['waiter', 'cashier', 'chef'];
-          for (let i = 0; i < lvl; i++) {
-            const dx = (i - (lvl - 1) / 2) * 15;
-            fig += '<g transform="translate(' + dx + ',4) scale(.42)">' + personSvg(roles[i % roles.length]) + '</g>';
-          }
-          html += fig + '<text x="0" y="-33" text-anchor="middle" font-family="Cairo, sans-serif" font-size="9" font-weight="800" fill="#1F5E4A" stroke="#FFF7E8" stroke-width="2.2" paint-order="stroke" stroke-linejoin="round">' + lvl + ' مساعد</text>';
-        }
+        let pips = '';
+        for (let i = 0; i < sp.max; i++) pips += '<circle cx="' + (-10 + i * 10) + '" cy="20" r="2.6" fill="' + (i < lvl ? '#A63A1B' : '#E0D0BB') + '"/>';
+        html += pips + T(0, 34, sp.name, 9, '#4A3626');
       } else {
-        html += '<circle r="15" fill="rgba(255,253,247,.7)" stroke="#C9A98A" stroke-width="1.5" stroke-dasharray="4 3"/>' +
-          '<text x="0" y="4" text-anchor="middle" font-family="Cairo, sans-serif" font-size="14" font-weight="800" fill="#B39C88">+</text>';
+        html += '<circle r="15" fill="rgba(255,253,247,.72)" stroke="#C9A98A" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+          T(0, 4, '+', 14, '#B39C88') + T(0, 30, price + '+', 9.5, '#4A3626');
       }
-      html += '<text x="0" y="' + (lvl ? 34 : 30) + '" text-anchor="middle" font-family="Cairo, sans-serif" font-size="9" font-weight="800" fill="#4A3626" stroke="#FFF7E8" stroke-width="2.4" paint-order="stroke" stroke-linejoin="round">' + label + '</text>' +
-        '</g>';
+      html += '</g>';
     });
     g.innerHTML = html;
     g.querySelectorAll('.spot').forEach((node) => {
