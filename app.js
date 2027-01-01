@@ -25,10 +25,10 @@
   EQUIP.forEach((e) => { EQ_BY[e.id] = e; });
 
   const SPOTS = [
-    { id: 'lentil', name: 'غلاية عدس',   x: 52,  y: 112, cost: 180, max: 3, eff: 'الخدمة أسرع ٦٪ لكل مستوى' },
+    { id: 'lentil', name: 'عدس',   x: 52,  y: 112, cost: 180, max: 3, eff: 'الخدمة أسرع ٦٪ لكل مستوى' },
     { id: 'grill',  name: 'شواية',        x: 106, y: 112, cost: 220, max: 3, eff: 'الخدمة أسرع ٦٪ لكل مستوى' },
-    { id: 'pots',   name: 'حلة مكرونة',   x: 236, y: 112, cost: 200, max: 3, eff: 'الخدمة أسرع ٦٪ لكل مستوى' },
-    { id: 'kettle', name: 'غلاية مشروبات', x: 290, y: 112, cost: 150, max: 3, eff: 'الزباين تيجي أسرع' },
+    { id: 'pots',   name: 'حلة',   x: 236, y: 112, cost: 200, max: 3, eff: 'الخدمة أسرع ٦٪ لكل مستوى' },
+    { id: 'kettle', name: 'غلاية', x: 290, y: 112, cost: 150, max: 3, eff: 'الزباين تيجي أسرع' },
     { id: 'tables', name: 'طاولات',       x: 46,  y: 214, cost: 200, max: 3, eff: 'مكان لزبون زيادة' },
     { id: 'cashier', name: 'كاشير',       x: 296, y: 214, cost: 250, max: 3, eff: 'الخدمة أسرع ٨٪ لكل مستوى' },
     { id: 'staff',  name: 'خانة المساعدين', x: 100, y: 232, cost: 0, max: 3, kind: 'staff' }
@@ -82,7 +82,7 @@
   const SAVE_KEY = 'koshary.save.v3';
 
   const DEFAULT_STATE = {
-    coins: 350, rep: 20, day: 1, sound: false,
+    coins: 350, rep: 20, day: 1, sound: false, gfx: 'high',
     dishes: {
       koshary: { on: true, price: 32 }, foul: { on: true, price: 22 }, drink: { on: true, price: 12 },
       molokhia: { on: false, price: 38 }, hawawshi: { on: false, price: 45 },
@@ -373,14 +373,91 @@
 
   /* ---------- المشهد والأماكن ---------- */
   function deviceSvg(id) {
-    const c = '#A63A1B', g2 = '#C9B393';
-    if (id === 'lentil') return '<ellipse cx="0" cy="8" rx="16" ry="6" fill="#8B5E3C"/><rect x="-16" y="-4" width="32" height="12" rx="4" fill="' + g2 + '"/><ellipse cx="0" cy="-4" rx="16" ry="5" fill="#A4713F"/>';
-    if (id === 'grill') return '<rect x="-17" y="-2" width="34" height="12" rx="4" fill="#5A4634"/><circle cx="-8" cy="4" r="3" fill="' + c + '"/><circle cx="0" cy="4" r="3" fill="#D99A2B"/><circle cx="8" cy="4" r="3" fill="' + c + '"/><rect x="-17" y="-10" width="34" height="5" rx="2" fill="#8C7A63"/>';
-    if (id === 'pots') return '<rect x="-15" y="-3" width="30" height="15" rx="4" fill="#6E5B45"/><rect x="-15" y="6" width="30" height="6" rx="3" fill="#5A4634"/><ellipse cx="0" cy="-3" rx="15" ry="5" fill="#E8BE63" stroke="#C89A3E" stroke-width="1.2"/><rect x="-2.5" y="-9" width="5" height="4" rx="2" fill="#8C7A63"/>';
-    if (id === 'kettle') return '<rect x="-10" y="-6" width="20" height="20" rx="5" fill="#FFF8EA" stroke="' + g2 + '" stroke-width="2"/><path d="M-10 -2h20" stroke="' + c + '" stroke-width="3"/><rect x="-3" y="-12" width="6" height="6" rx="2" fill="' + g2 + '"/>';
-    if (id === 'tables') return '<rect x="-18" y="0" width="36" height="5" rx="2.5" fill="#8C5A2B"/><rect x="-13" y="5" width="4" height="10" fill="#8C5A2B"/><rect x="9" y="5" width="4" height="10" fill="#8C5A2B"/>';
-    if (id === 'cashier') return '<rect x="-18" y="0" width="36" height="12" rx="4" fill="' + g2 + '"/><rect x="-8" y="-8" width="16" height="8" rx="2" fill="#5A4634"/><circle cx="0" cy="-4" r="2" fill="#2FA37C"/>';
+    const sh = '<ellipse cx="0" cy="12" rx="16" ry="3.6" fill="rgba(60,35,15,.30)"/>';
+    const hl = '<path d="M-11 -6q11 -5 22 0" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+    if (id === 'lentil') return sh +
+      '<rect x="-19" y="-7" width="6" height="8" rx="3" fill="url(#gSteelDk)"/>' +
+      '<rect x="13" y="-7" width="6" height="8" rx="3" fill="url(#gSteelDk)"/>' +
+      '<path d="M-14 -9h28a4 4 0 0 1 4 4v9a6 6 0 0 1-6 6h-24a6 6 0 0 1-6-6v-9a4 4 0 0 1 4-4z" fill="url(#gSteel)"/>' +
+      '<ellipse cx="0" cy="-9" rx="15" ry="4.4" fill="#E7EDF3"/>' +
+      '<ellipse cx="0" cy="-9" rx="15" ry="4.4" fill="url(#gGlass)"/>' +
+      '<rect x="-5" y="-15" width="10" height="5" rx="2.5" fill="url(#gSteelDk)"/>' +
+      '<circle cx="0" cy="-16" r="2.2" fill="#5A4634"/>' + hl;
+    if (id === 'grill') return sh +
+      '<rect x="-17" y="-10" width="34" height="18" rx="5" fill="url(#gSteelDk)"/>' +
+      '<rect x="-15" y="-8" width="30" height="5" rx="2.5" fill="#20262B"/>' +
+      '<g stroke="#E0A526" stroke-width="1.5" stroke-linecap="round" opacity=".95">' +
+      '<line x1="-11" y1="-6" x2="11" y2="-6"/><line x1="-11" y1="-3.2" x2="11" y2="-3.2"/></g>' +
+      '<rect x="-13" y="3" width="26" height="4.5" rx="2.2" fill="url(#gEmber)" filter="url(#fGlow)"/>' +
+      '<circle cx="-15.5" cy="10" r="2.2" fill="#3B2E24"/><circle cx="15.5" cy="10" r="2.2" fill="#3B2E24"/>' +
+      '<path d="M-12 -9h24" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="1.4"/>';
+    if (id === 'pots') return sh +
+      '<rect x="-20" y="-6" width="6" height="7" rx="3" fill="#B9702F"/>' +
+      '<rect x="14" y="-6" width="6" height="7" rx="3" fill="#B9702F"/>' +
+      '<path d="M-15 -8h30a4 4 0 0 1 4 4v8a7 7 0 0 1-7 7h-24a7 7 0 0 1-7-7v-8a4 4 0 0 1 4-4z" fill="url(#gSteel)"/>' +
+      '<ellipse cx="0" cy="-8" rx="16" ry="4.8" fill="#E7EDF3"/>' +
+      '<ellipse cx="0" cy="-8" rx="16" ry="4.8" fill="url(#gGlass)"/>' +
+      '<rect x="-2.4" y="-14" width="4.8" height="5" rx="2.2" fill="url(#gSteelDk)"/>' +
+      '<circle cx="0" cy="-15" r="2.4" fill="#8E9AA6"/>' + hl;
+    if (id === 'kettle') return sh +
+      '<path d="M-9 -16h18a3 3 0 0 1 3 3v16a5 5 0 0 1-5 5h-14a5 5 0 0 1-5-5v-16a3 3 0 0 1 3-3z" fill="url(#gSteel)"/>' +
+      '<rect x="-6.5" y="-8" width="13" height="11" rx="3" fill="url(#gGlass)" opacity=".9"/>' +
+      '<rect x="-6.5" y="-1" width="13" height="4" rx="2" fill="#8B4A1E" opacity=".55"/>' +
+      '<rect x="-8" y="-19" width="16" height="4" rx="2" fill="url(#gSteelDk)"/>' +
+      '<path d="M9 -9h5a2.5 2.5 0 0 1 0 5h-2" stroke="#8E9AA6" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+      '<rect x="-9.5" y="6" width="19" height="3" rx="1.5" fill="#4A5259"/>';
+    if (id === 'tables') return sh +
+      '<ellipse cx="-13" cy="9" rx="7" ry="2.6" fill="rgba(60,35,15,.22)"/><ellipse cx="13" cy="9" rx="7" ry="2.6" fill="rgba(60,35,15,.22)"/>' +
+      '<rect x="-17" y="-4" width="4" height="12" rx="2" fill="url(#gSteelDk)"/><rect x="13" y="-4" width="4" height="12" rx="2" fill="url(#gSteelDk)"/>' +
+      '<ellipse cx="-15" cy="-4" rx="6" ry="2.4" fill="#8B5A2B"/><ellipse cx="15" cy="-4" rx="6" ry="2.4" fill="#8B5A2B"/>' +
+      '<ellipse cx="0" cy="-8" rx="17" ry="6" fill="url(#gWood)"/>' +
+      '<ellipse cx="0" cy="-9.6" rx="17" ry="5.4" fill="#D79B5C" opacity=".55"/>' +
+      '<rect x="-2" y="-8" width="4" height="18" rx="2" fill="url(#gSteelDk)"/>' +
+      '<ellipse cx="0" cy="11" rx="8" ry="2.6" fill="url(#gSteelDk)"/>';
+    if (id === 'cashier') return sh +
+      '<rect x="-13" y="-18" width="26" height="17" rx="4" fill="url(#gSteelDk)"/>' +
+      '<rect x="-10.5" y="-15.5" width="21" height="11" rx="2.4" fill="url(#gScreen)"/>' +
+      '<g stroke="#FFFFFF" stroke-opacity=".55" stroke-width="1.2"><line x1="-8" y1="-12.4" x2="1" y2="-12.4"/><line x1="-8" y1="-9.6" x2="5" y2="-9.6"/></g>' +
+      '<rect x="-3" y="-1" width="6" height="7" rx="2" fill="#8E9AA6"/>' +
+      '<rect x="-12" y="6" width="24" height="4.5" rx="2.2" fill="url(#gSteelDk)"/>' +
+      '<rect x="12" y="-4" width="7" height="10" rx="2.4" fill="url(#gSteel)"/>' +
+      '<circle cx="15.5" cy="0" r="1.4" fill="#1F5E4A"/>';
     return '';
+  }
+
+  function personSvg(role) {
+    const coat = 'url(#gWhite)';
+    const apron = role === 'chef' ? '#A63A1B' : role === 'waiter' ? 'url(#gGreen)' : '#2F6F8F';
+    const hat = role === 'chef'
+      ? '<path d="M-10 -73h20a4 4 0 0 1 4 4v5h-28v-5a4 4 0 0 1 4-4z" fill="' + coat + '"/>' +
+        '<rect x="-13" y="-65.5" width="26" height="4.6" rx="2.3" fill="#F3E8D4"/>' +
+        '<circle cx="-6.5" cy="-76" r="4.4" fill="#FFFFFF"/><circle cx="1" cy="-79" r="4.8" fill="#FFFFFF"/><circle cx="7.5" cy="-75" r="4.1" fill="#FFFFFF"/>'
+      : role === 'waiter'
+        ? '<path d="M-11 -68h22a3 3 0 0 1 3 3v4h-28v-4a3 3 0 0 1 3-3z" fill="' + 'url(#gGreen)' + '"/>' +
+          '<rect x="-14" y="-62" width="15" height="3.4" rx="1.7" fill="#134536"/>'
+        : '<path d="M-11 -68h22a3 3 0 0 1 3 3v4h-28v-4a3 3 0 0 1 3-3z" fill="#2F6F8F"/>' +
+          '<rect x="-14" y="-62" width="15" height="3.4" rx="1.7" fill="#1E4C63"/>';
+    return '<ellipse cx="0" cy="1" rx="17" ry="4.6" fill="rgba(60,30,10,.32)"/>' +
+      '<rect x="-9" y="-19" width="7.5" height="18" rx="3.4" fill="#3A2E26"/><rect x="1.5" y="-19" width="7.5" height="18" rx="3.4" fill="#3A2E26"/>' +
+      '<rect x="-10.5" y="-4" width="9.5" height="5" rx="2.4" fill="#221A14"/><rect x="1" y="-4" width="9.5" height="5" rx="2.4" fill="#221A14"/>' +
+      '<path d="M-15 -46h30a6 6 0 0 1 6 6v18a5 5 0 0 1-5 5h-32a5 5 0 0 1-5-5v-18a6 6 0 0 1 6-6z" fill="' + coat + '"/>' +
+      '<path d="M-16 -45h32" stroke="#E2D4BE" stroke-width="1.6"/>' +
+      '<path d="M-10 -40h20v18a5 5 0 0 1-5 5h-10a5 5 0 0 1-5-5z" fill="' + apron + '"/>' +
+      '<path d="M-15 -33h30" stroke="' + apron + '" stroke-width="3" stroke-linecap="round"/>' +
+      '<rect x="-7" y="-35" width="14" height="2.2" rx="1.1" fill="#FFFFFF" opacity=".3"/>' +
+      '<path d="M-6 -46l6 8 6-8z" fill="url(#gSkin)"/>' +
+      '<rect x="-4.5" y="-52" width="9" height="7" rx="3" fill="url(#gSkin)"/>' +
+      '<ellipse cx="0" cy="-58" rx="10.5" ry="11" fill="url(#gSkin)"/>' +
+      '<circle cx="-4.2" cy="-58.5" r="1.7" fill="#2B2118"/><circle cx="4.2" cy="-58.5" r="1.7" fill="#2B2118"/>' +
+      '<circle cx="-3.6" cy="-59.2" r=".6" fill="#FFFFFF"/><circle cx="4.8" cy="-59.2" r=".6" fill="#FFFFFF"/>' +
+      '<path d="M-7 -63.5q3 -2 6 -.6" stroke="#3A2E26" stroke-width="1.5" fill="none" stroke-linecap="round"/>' +
+      '<path d="M1 -64q3 -1.4 6 .6" stroke="#3A2E26" stroke-width="1.5" fill="none" stroke-linecap="round"/>' +
+      '<path d="M-3.4 -53.6q3.4 2.6 6.8 0" stroke="#8A4B33" stroke-width="1.7" fill="none" stroke-linecap="round"/>' +
+      '<path d="M-15 -42q-4 8-2 16" stroke="' + coat + '" stroke-width="7" stroke-linecap="round" fill="none"/>' +
+      '<path d="M15 -42q4 8 2 16" stroke="' + coat + '" stroke-width="7" stroke-linecap="round" fill="none"/>' +
+      '<circle cx="-17" cy="-25" r="4" fill="url(#gSkin)"/><circle cx="17" cy="-25" r="4" fill="url(#gSkin)"/>' +
+      hat +
+      '<path d="M-13 -44a15 15 0 0 0-2 20" stroke="#FFFFFF" stroke-opacity=".4" stroke-width="2" fill="none" stroke-linecap="round"/>';
   }
 
   function staffRoleNext() {
@@ -419,30 +496,31 @@
         '" data-spot="' + sp.id + '" transform="translate(' + sp.x + ',' + sp.y + ')">' +
         '<circle class="spot__hit" r="24" fill="transparent"/>';
       if (lvl) {
-        html += deviceSvg(sp.id);
+        const steamy = (sp.id === 'pots' || sp.id === 'kettle' || sp.id === 'lentil' || sp.id === 'grill');
+        html += '<g class="spot__dev" filter="url(#fSoft)">' + deviceSvg(sp.id) + '</g>';
+        if (sp.id === 'cashier') html += '<rect class="fx-shine" x="-14" y="-1" width="11" height="7" rx="3" fill="url(#gSpec)"/>';
+        if (steamy) {
+          html += '<g class="fx-steam" pointer-events="none">' +
+            '<ellipse cx="-5" cy="-12" rx="4" ry="5"/><ellipse cx="0" cy="-18" rx="3.4" ry="4.4"/><ellipse cx="5" cy="-24" rx="2.6" ry="3.6"/></g>';
+        }
         if (!isStaff) {
           let pips = '';
           for (let i = 0; i < sp.max; i++) pips += '<circle cx="' + (-10 + i * 10) + '" cy="20" r="2.6" fill="' + (i < lvl ? '#A63A1B' : '#E0D0BB') + '"/>';
           html += pips;
         } else {
           let fig = '';
+          const roles = ['waiter', 'cashier', 'chef'];
           for (let i = 0; i < lvl; i++) {
-            const dx = (i - (lvl - 1) / 2) * 17;
-            fig += '<g transform="translate(' + dx + ',0)">' +
-              '<ellipse cx="0" cy="10" rx="7" ry="2.6" fill="rgba(90,70,52,.18)"/>' +
-              '<rect x="-5" y="-4" width="10" height="13" rx="4" fill="#FFF8EA"/>' +
-              '<rect x="-5" y="3" width="10" height="4" rx="1.5" fill="#A63A1B"/>' +
-              '<circle cx="0" cy="-9" r="5" fill="#F3D2A8"/>' +
-              '<path d="M-5 -11a5 5 0 0 1 10 0z" fill="#1F5E4A"/>' +
-              '</g>';
+            const dx = (i - (lvl - 1) / 2) * 15;
+            fig += '<g transform="translate(' + dx + ',4) scale(.42)">' + personSvg(roles[i % roles.length]) + '</g>';
           }
-          html += fig + '<text x="0" y="-26" text-anchor="middle" font-family="Cairo, sans-serif" font-size="9" font-weight="800" fill="#1F5E4A">' + lvl + ' مساعد</text>';
+          html += fig + '<text x="0" y="-33" text-anchor="middle" font-family="Cairo, sans-serif" font-size="9" font-weight="800" fill="#1F5E4A" stroke="#FFF7E8" stroke-width="2.2" paint-order="stroke" stroke-linejoin="round">' + lvl + ' مساعد</text>';
         }
       } else {
         html += '<circle r="15" fill="rgba(255,253,247,.7)" stroke="#C9A98A" stroke-width="1.5" stroke-dasharray="4 3"/>' +
           '<text x="0" y="4" text-anchor="middle" font-family="Cairo, sans-serif" font-size="14" font-weight="800" fill="#B39C88">+</text>';
       }
-      html += '<text x="0" y="' + (lvl ? 34 : 30) + '" text-anchor="middle" font-family="Cairo, sans-serif" font-size="9.5" font-weight="800" fill="#5A4634">' + label + '</text>' +
+      html += '<text x="0" y="' + (lvl ? 34 : 30) + '" text-anchor="middle" font-family="Cairo, sans-serif" font-size="9" font-weight="800" fill="#4A3626" stroke="#FFF7E8" stroke-width="2.4" paint-order="stroke" stroke-linejoin="round">' + label + '</text>' +
         '</g>';
     });
     g.innerHTML = html;
@@ -549,7 +627,17 @@
     });
   }
 
-  function renderSettings() { el.switchSound.classList.toggle('is-on', !!S.sound); }
+  function renderSettings() {
+    el.switchSound.classList.toggle('is-on', !!S.sound);
+    const sw = $('#switch-gfx');
+    if (sw) sw.classList.toggle('is-on', S.gfx !== 'normal');
+  }
+
+  function applyGfx() {
+    const high = S.gfx !== 'normal';
+    document.body.classList.toggle('gfx-high', high);
+    document.body.classList.toggle('gfx-normal', !high);
+  }
 
   /* ---------- اليوم ---------- */
   const D = { t: 0, active: [], queue: [], arrivals: 0, served: 0, walk: 0, income: 0, cost: 0, repStart: 0, running: false, timer: 0, last: 0 };
@@ -702,13 +790,19 @@
       S.sound = !S.sound; save(); renderSettings();
       if (S.sound) Sound.tap();
     });
+    const gfxBtn = $('#set-gfx');
+    if (gfxBtn) gfxBtn.addEventListener('click', () => {
+      S.gfx = S.gfx === 'normal' ? 'high' : 'normal';
+      save(); applyGfx(); renderSettings();
+      toast(S.gfx === 'normal' ? 'الجرافيك اتحوّل لعادي' : 'الجرافيك العالي شغال ✨');
+    });
     $('#set-reset').addEventListener('click', () => {
       confirmDialog('تصفير التقدم', 'هتخسر الفلوس والسمعة والتطويرات. متأكد؟').then((ok) => {
         if (!ok) return;
-        const sound = S.sound;
+        const sound = S.sound, gfx = S.gfx;
         S = JSON.parse(JSON.stringify(DEFAULT_STATE));
-        S.sound = sound;
-        save();
+        S.sound = sound; S.gfx = gfx;
+        save(); applyGfx();
         renderStart(); showScreen('start');
         toast('التقدم اتصفّر');
       });
@@ -718,7 +812,14 @@
     });
   }
 
+  function renderChef() {
+    const g = document.getElementById('chef');
+    if (g) g.innerHTML = personSvg('chef');
+  }
+
   function boot() {
+    applyGfx();
+    renderChef();
     bind();
     renderStart();
     renderSettings();

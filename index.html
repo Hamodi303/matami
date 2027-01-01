@@ -62,23 +62,83 @@
     <div class="panel__body">
       <div class="scene" id="scene">
         <svg viewBox="0 0 340 270" class="scene__svg" aria-hidden="true">
-          <rect x="0" y="0" width="340" height="270" fill="#F6E7CC"/>
-          <rect x="0" y="0" width="340" height="26" fill="#A63A1B"/>
-          <text x="170" y="19" text-anchor="middle" font-family="Cairo, sans-serif" font-size="13" font-weight="800" fill="#FFF3D8">مطعم كشري</text>
-          <rect x="0" y="160" width="340" height="110" fill="#D9C39C"/>
-          <rect x="10" y="104" width="320" height="34" rx="6" fill="#C9B393"/>
-          <g id="spots"></g>
-          <g id="chef">
-            <ellipse cx="170" cy="238" rx="28" ry="7" fill="rgba(90,60,30,.18)"/>
-            <rect x="150" y="196" width="40" height="42" rx="12" fill="#FFFDF7" stroke="#E2CBA6" stroke-width="2"/>
-            <rect x="154" y="196" width="32" height="10" rx="4" fill="#A63A1B"/>
-            <circle cx="170" cy="178" r="16" fill="#F2C79B"/>
-            <path d="M154 172c0-11 7-17 16-17s16 6 16 17z" fill="#FFFDF7" stroke="#E2CBA6" stroke-width="2"/>
-            <rect x="154" y="166" width="32" height="6" rx="3" fill="#FFFDF7" stroke="#E2CBA6" stroke-width="1.5"/>
-            <circle cx="164" cy="178" r="2.2" fill="#2B2118"/>
-            <circle cx="176" cy="178" r="2.2" fill="#2B2118"/>
-            <path d="M165 186c3 2 7 2 10 0" stroke="#8C5A2B" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#FBE7C2"/><stop offset=".5" stop-color="#F0D2A4"/><stop offset="1" stop-color="#DFB886"/>
+            </linearGradient>
+            <linearGradient id="gFloor" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#C6A472"/><stop offset=".45" stop-color="#B08A57"/><stop offset="1" stop-color="#8E6A41"/>
+            </linearGradient>
+            <linearGradient id="gCounter" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#E4CDA8"/><stop offset=".3" stop-color="#C9AC82"/><stop offset="1" stop-color="#9C7A50"/>
+            </linearGradient>
+            <linearGradient id="gSign" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#C84A1F"/><stop offset="1" stop-color="#84290F"/>
+            </linearGradient>
+            <radialGradient id="gLamp" cx=".5" cy="0" r=".9">
+              <stop offset="0" stop-color="#FFF8DE" stop-opacity=".9"/><stop offset=".45" stop-color="#FFEBBE" stop-opacity=".32"/><stop offset="1" stop-color="#FFEBBE" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="gVig" cx=".5" cy=".42" r=".8">
+              <stop offset=".5" stop-color="#3A1F0E" stop-opacity="0"/><stop offset="1" stop-color="#3A1F0E" stop-opacity=".4"/>
+            </radialGradient>
+            <linearGradient id="gSpec" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#FFFFFF" stop-opacity=".8"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+            </linearGradient>
+            <filter id="fGlow" x="-70%" y="-70%" width="240%" height="240%">
+              <feGaussianBlur stdDeviation="2.6" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="fSoft" x="-45%" y="-45%" width="190%" height="190%">
+              <feDropShadow dx="0" dy="2.4" stdDeviation="2.4" flood-color="#4A2A12" flood-opacity=".38"/>
+            </filter>
+            <filter id="fSignGlow" x="-50%" y="-140%" width="200%" height="380%">
+              <feGaussianBlur stdDeviation="4.5" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="fBlurSm"><feGaussianBlur stdDeviation="2.4"/></filter>
+            <linearGradient id="gSteel" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#F2F6FA"/><stop offset=".38" stop-color="#D3DBE3"/><stop offset="1" stop-color="#9AA6B2"/>
+            </linearGradient>
+            <linearGradient id="gSteelDk" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#6E7780"/><stop offset=".45" stop-color="#4A5259"/><stop offset="1" stop-color="#2C3238"/>
+            </linearGradient>
+            <linearGradient id="gWhite" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#FBF6EC"/><stop offset="1" stop-color="#E6DAC6"/>
+            </linearGradient>
+            <linearGradient id="gWood" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#C98B4E"/><stop offset=".5" stop-color="#A66B34"/><stop offset="1" stop-color="#7A4A22"/>
+            </linearGradient>
+            <linearGradient id="gGreen" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2C7D62"/><stop offset="1" stop-color="#164B3A"/>
+            </linearGradient>
+            <linearGradient id="gEmber" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#FFC94D"/><stop offset=".5" stop-color="#F2811F"/><stop offset="1" stop-color="#B33B10"/>
+            </linearGradient>
+            <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#FFFFFF" stop-opacity=".85"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".1"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".45"/>
+            </linearGradient>
+            <linearGradient id="gSkin" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#F7D3AC"/><stop offset="1" stop-color="#DFA87C"/>
+            </linearGradient>
+            <linearGradient id="gScreen" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3BD3A0"/><stop offset="1" stop-color="#15805E"/>
+            </linearGradient>
+          </defs>
+
+          <rect x="0" y="0" width="340" height="270" fill="url(#gWall)"/>
+          <polygon class="fx-lamp" points="118,-12 222,-12 276,168 64,168" fill="url(#gLamp)" pointer-events="none"/>
+          <rect x="0" y="160" width="340" height="110" fill="url(#gFloor)"/>
+          <g class="fx-lines" opacity=".16" stroke="#5C3A1C" stroke-width=".9" pointer-events="none">
+            <line x1="0" y1="198" x2="340" y2="198"/><line x1="0" y1="232" x2="340" y2="232"/>
           </g>
+          <rect x="0" y="0" width="340" height="26" fill="url(#gSign)"/>
+          <text class="fx-sign" x="170" y="19" text-anchor="middle" font-family="Cairo, sans-serif" font-size="13" font-weight="800" fill="#FFF3D8" filter="url(#fSignGlow)">مطعم كشري</text>
+          <rect x="10" y="104" width="320" height="34" rx="6" fill="url(#gCounter)" filter="url(#fSoft)"/>
+          <rect x="13" y="105.5" width="314" height="3.6" rx="1.8" fill="#FFF6E0" opacity=".6"/>
+          <rect x="13" y="133" width="314" height="4" rx="2" fill="#7A5730" opacity=".35"/>
+          <g id="spots"></g>
+          <g id="chef" filter="url(#fSoft)" transform="translate(170,236)"></g>
+          <rect class="fx-vig" width="340" height="270" fill="url(#gVig)" pointer-events="none"/>
         </svg>
         <div class="scene__badge" id="scene-cap">٢ طاولة</div>
       </div>
@@ -143,6 +203,10 @@
         <button class="row" id="set-sound">
           <span class="row__label"><span aria-hidden="true">🔊</span> الصوت</span>
           <span class="switch" id="switch-sound" aria-hidden="true"><i></i></span>
+        </button>
+        <button class="row" id="set-gfx">
+          <span class="row__label"><span aria-hidden="true">✨</span> جرافيك عالي</span>
+          <span class="switch" id="switch-gfx" aria-hidden="true"><i></i></span>
         </button>
         <a class="row" href="./privacy.html" target="_blank" rel="noopener">
           <span class="row__label"><span aria-hidden="true">🔒</span> سياسة الخصوصية</span>

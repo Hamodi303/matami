@@ -1,5 +1,5 @@
 /* مطعمي — service worker */
-const VERSION = 'koshary-v9';
+const VERSION = 'koshary-v10';
 const CORE = [
   './',
   './index.html',
