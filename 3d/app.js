@@ -220,7 +220,7 @@
 
   let current = 'start';
   function showScreen(name) {
-    if (window.Scene3D && window.Scene3D.setActive) { try { window.Scene3D.setActive(name === 'rest'); } catch (e) {} }
+    if (window.Scene3D && window.Scene3D.setActive) { try { window.Scene3D.setActive(name === 'rest' || (name === 'day' && document.body.classList.contains('is-3d'))); } catch (e) {} }
     Object.keys(el.screens).forEach((k) => el.screens[k].classList.toggle('is-active', k === name));
     current = name;
     if (name === 'start') renderStart();
@@ -766,6 +766,29 @@
   /* ---------- اليوم ---------- */
   const D = { t: 0, active: [], queue: [], arrivals: 0, served: 0, walk: 0, income: 0, cost: 0, repStart: 0, running: false, timer: 0, last: 0 };
 
+  function is3D() {
+    const sc = document.getElementById('scene');
+    return !!(sc && sc.classList.contains('is-3d') && window.Scene3D && window.Scene3D.setDay);
+  }
+
+  function takeCanvasToDay() {
+    const cv = document.getElementById('scene3d');
+    const holder = document.getElementById('day-scene');
+    if (!cv || !holder || cv.parentElement === holder) return;
+    holder.appendChild(cv);
+    document.body.classList.add('is-day3d');
+    try { window.Scene3D.resize(); } catch (e) {}
+  }
+
+  function returnCanvasFromDay() {
+    const cv = document.getElementById('scene3d');
+    const sc = document.getElementById('scene');
+    if (!cv || !sc || cv.parentElement === sc) { document.body.classList.remove('is-day3d'); return; }
+    sc.insertBefore(cv, sc.firstChild);
+    document.body.classList.remove('is-day3d');
+    try { window.Scene3D.resize(); } catch (e) {}
+  }
+
   function startDay() {
     if (!menu().length) { toast('شغّل طبق واحد على الأقل في المنيو'); return; }
     D.t = 0; D.active = []; D.queue = []; D.arrivals = 0; D.served = 0; D.walk = 0; D.income = 0; D.cost = 0;
@@ -776,6 +799,7 @@
     el.dayClock.textContent = '9:00';
     el.dayFloor.innerHTML = '';
     showScreen('day');
+    if (is3D()) { takeCanvasToDay(); try { window.Scene3D.setActive(true); window.Scene3D.setDay(D); } catch (e) {} }
     requestAnimationFrame(dayTick);
   }
 
@@ -798,6 +822,7 @@
       c.left -= dt;
       if (c.left <= 0) serve(c);
     }
+    if (is3D()) { try { window.Scene3D.setDay(D); } catch (e) {} }
     if (D.t >= DAY_SECONDS) { endDay(); return; }
     requestAnimationFrame(dayTick);
   }
@@ -843,6 +868,7 @@
   }
 
   function renderDayFloor() {
+    if (is3D()) return;
     el.dayFloor.innerHTML = '';
     D.active.forEach((c) => {
       const d = document.createElement('div');
@@ -871,6 +897,7 @@
   function endDay() {
     if (!D.running) return;
     D.running = false;
+    if (is3D()) { try { window.Scene3D.setDay(null); } catch (e) {} returnCanvasFromDay(); }
     const w = wages();
     const waste = D.cost > 0 ? Math.max(1, Math.round(D.cost * wasteRate())) : 0;
     const over = overTotal();

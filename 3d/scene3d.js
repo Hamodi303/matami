@@ -23,6 +23,7 @@ let dragState = null;
 let canvasEl = null, spotObjects = {}, hitList = [], onTap = null, raf = 0;
 let chef = null, helpers = [], steamPuffs = [], running = false;
 let charTemplate = null, charLoading = false, mixers = [], customers = [], customerTimer = 4, charScale = 1, floorMesh = null;
+let dayActors = [], dayMode = false, chefWalk = 0, camSaved = null;
 
 const COL = {
   wall: 0xF6DFB4, wallLow: 0xC98B52, floorA: 0xC9A26E, floorB: 0xB8905C,
@@ -625,6 +626,86 @@ function sync(state) {
   });
 }
 
+const SEAT_POS = [
+  { x: -2.2, z: -0.5 }, { x: -1.1, z: -0.5 }, { x: 0.0, z: -0.5 }, { x: 1.1, z: -0.5 }, { x: 2.2, z: -0.5 }
+];
+const QUEUE_POS = [
+  { x: -2.6, z: 0.95 }, { x: -2.6, z: 1.6 }, { x: -2.6, z: 2.25 }, { x: -2.6, z: 2.9 }
+];
+const DAY_TINTS = [0xE2A76F, 0xC98B5E, 0xF0C79B, 0xB9784A, 0xD9A06B, 0xE8B98A];
+
+function setDay(day) {
+  if (!scene) return;
+  const wasDay = dayMode;
+  if (!!day !== wasDay) {
+    if (day) {
+      camSaved = { theta: cam.theta, phi: cam.phi, radius: cam.radius, target: cam.target.clone() };
+      cam.theta = 0.18; cam.phi = 0.62; cam.radius = 15.0;
+      cam.target.set(-0.5, 0.85, 0.15);
+    } else if (camSaved) {
+      cam.theta = camSaved.theta; cam.phi = camSaved.phi; cam.radius = camSaved.radius; cam.target.copy(camSaved.target);
+    }
+    applyCamera();
+  }
+  const act = day ? (day.active || []) : [];
+  const q = day ? (day.queue || []) : [];
+  const total = act.length + q.length;
+  dayMode = !!day;
+  if (spotObjects.staff && spotObjects.staff.group) spotObjects.staff.group.visible = !day;
+  while (dayActors.length < total) {
+    const i = dayActors.length;
+    const c = makeCharacter(DAY_TINTS[i % DAY_TINTS.length], { height: 1.74 });
+    c.visible = false;
+    c.userData.tx = -3.2; c.userData.tz = 2.8;
+    c.position.set(-3.2 + (i % 3) * 0.35, 0, 2.8);
+    scene.add(c);
+    dayActors.push(c);
+  }
+  dayActors.forEach((c, i) => {
+    const isActive = i < act.length;
+    const on = i < total;
+    c.visible = on;
+    if (!on) return;
+    const p = isActive ? SEAT_POS[i % SEAT_POS.length] : QUEUE_POS[(i - act.length) % QUEUE_POS.length];
+    c.userData.tx = p.x;
+    c.userData.tz = p.z;
+    c.userData.seated = isActive;
+  });
+  if (!day) {
+    dayActors.forEach((c) => { c.visible = false; c.position.set(-2.6, 0, 3.2); });
+  }
+}
+
+function updateDayActors(dt) {
+  dayActors.forEach((c) => {
+    if (!c.visible) return;
+    const dx = c.userData.tx - c.position.x;
+    const dz = c.userData.tz - c.position.z;
+    const d = Math.hypot(dx, dz);
+    if (d > 0.05) {
+      const sp = Math.min(2.4 * dt, d);
+      c.position.x += (dx / d) * sp;
+      c.position.z += (dz / d) * sp;
+      c.rotation.y = Math.atan2(dx, dz);
+      c.userData.moving = true;
+    } else {
+      c.userData.moving = false;
+      c.rotation.y = Math.PI;
+    }
+  });
+  if (dayMode && chef) {
+    chefWalk += dt;
+    const t = (Math.sin(chefWalk * 0.55) + 1) / 2;
+    const x = -1.6 + t * 3.0;
+    chef.position.x += (x - chef.position.x) * Math.min(1, dt * 2.2);
+    chef.position.z += (-2.0 - chef.position.z) * Math.min(1, dt * 2.2);
+    chef.rotation.y = 0.15;
+    const busy = dayActors.some((c) => c.visible && c.userData.seated);
+    chef.userData.moving = Math.abs(x - chef.position.x) > 0.12;
+    chef.userData.cook = busy;
+  }
+}
+
 function animate() {
   raf = requestAnimationFrame(animate);
   if (!renderer || !active) return;
@@ -632,6 +713,7 @@ function animate() {
   const t = clock.elapsedTime;
   frameCount++;
   updateCustomers(dt);
+  updateDayActors(dt);
   const swing = (o, moving, ph, amp) => {
     const a = moving ? Math.sin(t * 7 + ph) * amp : 0;
     if (o.userData.armL) o.userData.armL.rotation.x = a;
@@ -711,12 +793,12 @@ function debugProject(id) {
 function debugInfo() {
   return {
     rawH: charTemplate ? charTemplate.rawH : null,
-    active: !!active, loop: !!raf, timer: +customerTimer.toFixed(2), nCust: customers.length, tick: frameCount,
+    active: !!active, loop: !!raf, dayMode: !!dayMode, dayActors: dayActors.filter((c)=>c.visible).length, timer: +customerTimer.toFixed(2), nCust: customers.length, tick: frameCount,
     prim: !!(charTemplate && charTemplate.prim),
     customers: customers.map((c) => { const b = new THREE.Box3().setFromObject(c); return { x: +c.position.x.toFixed(2), z: +c.position.z.toFixed(2), h: +(b.max.y - b.min.y).toFixed(2) }; }),
     staff: Object.keys(spotObjects).filter((id) => spotObjects[id].people && spotObjects[id].people.length).map((id) => { const e = spotObjects[id]; const b = new THREE.Box3().setFromObject(e.people[0]); return { id: id, n: e.people.length, h: +(b.max.y - b.min.y).toFixed(2) }; }),
     cam: getCamera()
   };
 }
-window.Scene3D = { init, sync, setGfx, setActive, setTapHandler, debugProject, setCamera, setPreset, setLock, getCamera, debugInfo, spawnNow: () => spawnCustomer() };
+window.Scene3D = { init, sync, setGfx, setActive, setTapHandler, debugProject, setCamera, setPreset, setLock, getCamera, debugInfo, spawnNow: () => spawnCustomer(), setDay, resize };
 window.dispatchEvent(new Event('scene3d-ready'));

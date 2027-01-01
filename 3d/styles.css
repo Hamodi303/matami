@@ -817,3 +817,9 @@ html[dir="rtl"] .track__fill{left:auto;right:0}
 .cam-toggles .row{background:transparent;border:0;color:#FFF3D8;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.1)}
 .cam-toggles .row__label{font-size:12px}
 .scene__panel-info{margin-top:6px;font-size:10.5px;opacity:.8;text-align:center}
+
+/* ===== day in 3D ===== */
+.day__scene{display:none}
+body.is-day3d .screen--day .day__scene{display:flex;flex:1;min-height:0;align-items:center;justify-content:center;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#F7E3BE,#E3C08B);box-shadow:var(--shadow-sm)}
+body.is-day3d .screen--day .day__floor{display:none}
+body.is-day3d .day__scene canvas{display:block;height:100%;width:auto;max-width:100%;border-radius:18px}
