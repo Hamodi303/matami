@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
-<title>مطعمي — لعبة بناء مطعم</title>
-<meta name="description" content="لعبة مطعم للموبايل: جهّز الطلبات، اكسب البقشيش، وطوّر مطبخك.">
-<meta name="theme-color" content="#E4572E">
+<title>كشري — مطعم مصري</title>
+<meta name="description" content="لعبة مطعم كشري مصري: جهّز الطلبات، سلّق الحِلل، واكسب البقشيش.">
+<meta name="theme-color" content="#A63A1B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="مطعمي">
+<meta name="apple-mobile-web-app-title" content="كشري">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="./icon-180.png">
@@ -25,17 +25,20 @@
         <svg viewBox="0 0 120 120" role="img">
           <defs>
             <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#F2A93B"/><stop offset="1" stop-color="#E4572E"/>
+              <stop offset="0" stop-color="#D99A2B"/><stop offset="1" stop-color="#A63A1B"/>
             </linearGradient>
           </defs>
           <circle cx="60" cy="60" r="56" fill="url(#g1)"/>
-          <circle cx="60" cy="66" r="30" fill="#FFF7EE"/>
-          <circle cx="60" cy="66" r="21" fill="#F6E3CE"/>
-          <path d="M46 30c0-7 6-7 6-14M60 28c0-7 6-7 6-14M74 30c0-7 6-7 6-14" stroke="#FFF7EE" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <circle cx="42" cy="40" r="6" fill="#F2E2BE"/>
+          <circle cx="60" cy="36" r="7" fill="#D9A441"/>
+          <circle cx="77" cy="41" r="6" fill="#B23A1E"/>
+          <path d="M24 62h72c0 20-16 36-36 36S24 82 24 62z" fill="#FFF8EA"/>
+          <ellipse cx="60" cy="62" rx="36" ry="7" fill="#F1DFC0"/>
+          <path d="M24 62h72c0 20-16 36-36 36S24 82 24 62z" fill="#FFF8EA"/>
         </svg>
       </div>
-      <h1 class="start__title">مطعمي</h1>
-      <p class="start__sub">جهّز الطلبات، اكسب البقشيش، وكبّر مطعمك</p>
+      <h1 class="start__title">كشري</h1>
+      <p class="start__sub">مطعم مصري على قد إيدك — سلّق، جهّز، واكسب</p>
 
       <button class="btn btn--primary btn--xl" id="btn-start">ابدأ</button>
 
@@ -46,10 +49,30 @@
       </div>
 
       <div class="start__links">
+        <button class="link-btn" data-open="staff">🤝 الفريق</button>
+        <button class="link-btn" data-open="market">🧺 السوق</button>
         <button class="link-btn" data-open="shop">🛒 المتجر</button>
         <button class="link-btn" data-open="settings">⚙️ الإعدادات</button>
       </div>
-      <p class="start__note">تشتغل من غير نت · تتثبت على الشاشة الرئيسية</p>
+      <p class="start__note">شغالة من غير نت · ثبّتها على الشاشة الرئيسية</p>
+    </div>
+  </section>
+
+  <!-- ============ BOIL / PREP DAY ============ -->
+  <section class="screen screen--panel" id="screen-boil">
+    <header class="panel__head">
+      <button class="icon-btn" data-back aria-label="رجوع">→</button>
+      <h2>تحضير اليوم <span id="boil-day">1</span></h2>
+      <div class="pill pill--coins pill--sm"><span aria-hidden="true">💰</span><b id="boil-coins">0</b></div>
+    </header>
+    <div class="panel__body">
+      <p class="panel__lead">اسلق اللي هتحتاجه قبل الزحمة. وقّف الحلة في النص الأخضر — لو فات الوقت هتتحرق.</p>
+      <div class="pots" id="pots"></div>
+      <div class="boil-actions">
+        <button class="btn btn--primary" id="btn-day-start">ابدأ اليوم</button>
+        <button class="link-btn link-btn--muted" data-open="market">محتاج تشتري مكونات؟ السوق</button>
+      </div>
+      <p class="fine">الحِلل المتاحة: <b id="pot-count">2</b> — بتزيد مع تقدم الأيام.</p>
     </div>
   </section>
 
@@ -71,10 +94,14 @@
     <main class="floor" id="floor">
       <div class="menu-wall" id="menu-wall"></div>
       <div class="floor__grid" id="floor-grid"></div>
-      <div class="floor__hint" id="floor-hint">اضغط على الزبون عشان تجهّز طلبه</div>
+      <div class="floor__hint" id="floor-hint">دوس على الزبون عشان تجهّز طلبه</div>
     </main>
 
+    <div class="staff-row" id="staff-row"></div>
+
     <nav class="tray" id="tray">
+      <button class="tray__btn" data-open="market"><span>🧺</span>السوق<i class="dot" id="tray-dot" hidden></i></button>
+      <button class="tray__btn" data-open="staff"><span>🤝</span>الفريق</button>
       <button class="tray__btn" data-open="upgrades"><span>🛠️</span>المطبخ</button>
       <button class="tray__btn" data-open="shop"><span>🛒</span>المتجر</button>
       <button class="tray__btn" data-open="settings"><span>⚙️</span>إعدادات</button>
@@ -87,12 +114,14 @@
         <div class="sheet__who">
           <span class="sheet__face" id="prep-face">🧑🏽</span>
           <div>
-            <b id="prep-dish">برجر</b>
-            <small id="prep-step-label">خطوة 1 من 3</small>
+            <b id="prep-dish">كشري</b>
+            <small id="prep-step-label">خطوة 1 من 4</small>
           </div>
         </div>
         <button class="icon-btn" id="prep-close" aria-label="إلغاء">✕</button>
       </div>
+
+      <div class="sheet__order" id="prep-order">صلصة</div>
 
       <div class="sheet__pat">
         <span class="sheet__pat-label" id="prep-mood">مستني</span>
@@ -100,6 +129,8 @@
       </div>
 
       <div class="steps" id="prep-steps"></div>
+
+      <div class="toppings" id="prep-toppings"></div>
 
       <div class="action">
         <button class="action__btn" id="prep-action">
@@ -112,6 +143,34 @@
         </div>
         <p class="action__hint" id="prep-hint">دوس على الزرار عشان تقطّع</p>
       </div>
+    </div>
+  </section>
+
+  <!-- ============ STAFF ============ -->
+  <section class="screen screen--panel" id="screen-staff">
+    <header class="panel__head">
+      <button class="icon-btn" data-back aria-label="رجوع">→</button>
+      <h2>الفريق</h2>
+      <div class="pill pill--coins pill--sm"><span aria-hidden="true">💰</span><b id="staff-coins">0</b></div>
+    </header>
+    <div class="panel__body">
+      <p class="panel__lead">مساعدين بأجر يومي بيتخصم من مكسب اليوم. هما بيساعدوا، بس الشغل الأساسي يفضل عليك.</p>
+      <div class="cards" id="staff-list"></div>
+      <p class="fine">أجور النهاردة: <b id="staff-salary">0</b> جنيه — بتتخصم آخر اليوم.</p>
+    </div>
+  </section>
+
+  <!-- ============ MARKET ============ -->
+  <section class="screen screen--panel" id="screen-market">
+    <header class="panel__head">
+      <button class="icon-btn" data-back aria-label="رجوع">→</button>
+      <h2>السوق والمخزن</h2>
+      <div class="pill pill--coins pill--sm"><span aria-hidden="true">💰</span><b id="market-coins">0</b></div>
+    </header>
+    <div class="panel__body">
+      <p class="panel__lead">كل شحنة بتاخد من المخزن. اللي بيقرّب يخلص بيبقى لونه أحمر.</p>
+      <div class="market" id="market-list"></div>
+      <p class="fine">المسلوق بيدخل «جاهز للخدمة». اللي مش مسلوق بيتسلق في شاشة التحضير قبل اليوم، أو «على السريع» وسط الزحمة.</p>
     </div>
   </section>
 
@@ -149,7 +208,7 @@
     <header class="panel__head">
       <button class="icon-btn" data-back aria-label="رجوع">→</button>
       <h2>الإعدادات</h2>
-      <span class="pill pill--sm pill--ghost">v1.0</span>
+      <span class="pill pill--sm pill--ghost">v1.1</span>
     </header>
     <div class="panel__body">
       <div class="rows">
@@ -192,6 +251,7 @@
         <div class="row row--static"><span>زبائن اتخدموا</span><b id="day-served">0</b></div>
         <div class="row row--static"><span>فلوس النهاردة</span><b id="day-coins">0</b></div>
         <div class="row row--static"><span>أعلى بقشيش</span><b id="day-best">0</b></div>
+        <div class="row row--static" id="day-salary-row" hidden><span>أجور الفريق</span><b id="day-salary">0</b></div>
       </div>
       <button class="btn btn--ghost" id="btn-double">🎬 شاهد إعلان وخد مضاعف الأرباح</button>
       <button class="btn btn--primary" id="btn-next-day">اليوم اللي بعده</button>

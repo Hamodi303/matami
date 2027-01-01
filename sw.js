@@ -1,5 +1,5 @@
 /* مطعمي — service worker */
-const VERSION = 'matami-v1';
+const VERSION = 'koshary-v1';
 const CORE = [
   './',
   './index.html',
