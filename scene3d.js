@@ -9,7 +9,7 @@ const SPOT_LAYOUT = {
   kettle:  { x:  1.3, y: 1.06, z: -1.2, kind: 'counter' },
   cashier: { x:  2.6, y: 1.06, z: -1.2, kind: 'counter' },
   tables:  { x: -2.4, y: 0,    z:  1.9, kind: 'floor' },
-  staff:   { x:  0.3, y: 0,    z:  0.35, kind: 'floor' }
+  staff:   { x:  0.3, y: 0,    z: -2.0, kind: 'floor' }
 };
 
 let renderer, scene, camera, raycaster, pointer, clock, active = true, high = true;
@@ -71,7 +71,7 @@ function wallTexture() {
 }
 
 function buildRoom() {
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 10), new THREE.MeshStandardMaterial({ map: tileTexture(), roughness: 0.75, metalness: 0.02 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 24), new THREE.MeshStandardMaterial({ map: tileTexture(), roughness: 0.75, metalness: 0.02 }));
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
@@ -443,7 +443,7 @@ function init(canvas, opts) {
   renderer.toneMappingExposure = 0.95;
 
   scene = new THREE.Scene();
-  scene.background = null;
+  scene.background = new THREE.Color(0xF3DEBB);
   try {
     const ec = document.createElement('canvas');
     ec.width = 256; ec.height = 128;
@@ -636,7 +636,7 @@ function sync(state) {
             person = makePerson({ hat: i === 2 ? 'chef' : 'cap', hatColor: COL.green, apron: tints[i % tints.length] });
             person.scale.setScalar(0.92);
           }
-          person.position.set((i - (want - 1) / 2) * 0.56, 0, 0);
+          person.position.set((i - (want - 1) / 2) * 0.78, 0, 0);
           person.rotation.y = -0.35;
           entry.group.add(person);
           entry.people.push(person);
