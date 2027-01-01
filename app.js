@@ -79,8 +79,10 @@
     equip: { grill: 0, pots: 0, tables: 0, cashier: 0, decor: 0 },
     staff: { chef: false, waiter: false, cashier: false },
     branch: 'cairo', unlocked: ['cairo'], days: { cairo: 0 },
-    vaults: { cairo: 0 }, branchLvl: { cairo: 1 }
+    vaults: { cairo: 0 }, branchLvl: { cairo: 1 },
+    setups: {}
   };
+  const STARTER = { grill: 1, pots: 0, tables: 1, cashier: 1, decor: 0 };
 
   const $ = (s) => document.querySelector(s);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -100,8 +102,12 @@
         days: Object.assign({}, base.days, p.days || {}),
         unlocked: Array.isArray(p.unlocked) && p.unlocked.length ? p.unlocked : base.unlocked,
         vaults: Object.assign({}, base.vaults, p.vaults || {}),
-        branchLvl: Object.assign({}, base.branchLvl, p.branchLvl || {})
+        branchLvl: Object.assign({}, base.branchLvl, p.branchLvl || {}),
+        setups: Object.assign({}, p.setups || {})
       });
+      if ((!st.setups || !Object.keys(st.setups).length) && (p.equip || p.staff)) {
+        st.setups = { cairo: { equip: Object.assign({}, p.equip || {}), staff: Object.assign({}, p.staff || {}) } };
+      }
     } catch (e) { return base; }
   }
   function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
@@ -136,12 +142,24 @@
   };
 
   /* ---------- حسابات ---------- */
-  const eqLvl = (id) => S.equip[id] || 0;
+  function setupOf(id) {
+    const bid = id || S.branch;
+    if (!S.setups[bid]) {
+      S.setups[bid] = {
+        equip: bid === 'cairo' ? { grill: 0, pots: 0, tables: 0, cashier: 0, decor: 0 } : Object.assign({}, STARTER),
+        staff: { chef: false, waiter: false, cashier: false }
+      };
+    }
+    if (!S.setups[bid].equip) S.setups[bid].equip = { grill: 0, pots: 0, tables: 0, cashier: 0, decor: 0 };
+    if (!S.setups[bid].staff) S.setups[bid].staff = { chef: false, waiter: false, cashier: false };
+    return S.setups[bid];
+  }
+  const eqLvl = (id) => setupOf()[ 'equip' ][id] || 0;
   const seats = () => 2 + eqLvl('tables');
-  const slots = () => 1 + (S.staff.chef ? 1 : 0) + (S.staff.waiter ? 1 : 0);
-  const serviceTime = () => Math.max(1.6, 5.0 * (1 - 0.08 * (eqLvl('grill') + eqLvl('pots'))) * (1 - (S.staff.cashier ? 0.1 : 0)));
+  const slots = () => 1 + (setupOf().staff.chef ? 1 : 0) + (setupOf().staff.waiter ? 1 : 0);
+  const serviceTime = () => Math.max(1.6, 5.0 * (1 - 0.08 * (eqLvl('grill') + eqLvl('pots'))) * (1 - (setupOf().staff.cashier ? 0.1 : 0)));
   const arrivalGap = () => clamp(3.2 - S.rep * 0.012 - 0.05 * eqLvl('cashier'), 1.0, 3.2);
-  const wages = () => STAFF.reduce((sum, s) => sum + (S.staff[s.id] ? s.wage : 0), 0);
+  const wages = () => STAFF.reduce((sum, s) => sum + (setupOf().staff[s.id] ? s.wage : 0), 0);
   const menu = () => DISHES.filter((d) => S.dishes[d.id].on && S.rep >= d.rep);
 
   /* ---------- عناصر ---------- */
@@ -252,7 +270,7 @@
       else if (unlocked) sub = 'بتلعبه بإيدك · ' + (S.days[g.id] || 0) + '/' + g.days;
       else if (!prevDone) sub = 'محتاج تخلّص ' + GOV_BY[prev].name;
       else if (S.coins < g.cost) sub = 'محتاج ' + (g.cost - S.coins) + ' جنيه كمان';
-      else sub = 'جاهز يفتح · ' + g.cost + ' جنيه';
+      else sub = 'جاهز يفتح · ' + g.cost + ' جنيه (شامل البدلة)';
       card.innerHTML = '<b>' + g.name + '</b><small>' + sub + '</small>';
       card.addEventListener('click', () => {
         if (unlocked) { S.branch = g.id; save(); renderMap(); toast('بقيت في ' + g.name); return; }
@@ -261,6 +279,7 @@
         S.coins -= g.cost; S.unlocked.push(g.id); S.branch = g.id; S.days[g.id] = 0;
         S.vaults[g.id] = S.vaults[g.id] || 0;
         S.branchLvl[g.id] = S.branchLvl[g.id] || 1;
+        S.setups[g.id] = { equip: Object.assign({}, STARTER), staff: { chef: false, waiter: false, cashier: false } };
         save(); Sound.win(); renderMap(); renderStart();
         toast('فتحت فرع ' + g.name + ' 🎉');
       });
@@ -406,7 +425,7 @@
     const price = e.cost[lvl];
     if (S.coins < price) { toast('محتاج ' + (price - S.coins) + ' جنيه كمان'); Sound.bad(); return; }
     S.coins -= price;
-    S.equip[e.id] = lvl + 1;
+    setupOf().equip[e.id] = lvl + 1;
     save(); Sound.coin();
     toast(e.name + ' اتطوّر ⬆️');
     renderRest();
@@ -447,7 +466,7 @@
     const wrap = el.panes.staff;
     wrap.innerHTML = '';
     STAFF.forEach((s) => {
-      const hired = !!S.staff[s.id];
+      const hired = !!setupOf().staff[s.id];
       const card = document.createElement('div');
       card.className = 'mcard' + (hired ? ' is-hired' : '');
       card.innerHTML =
@@ -456,7 +475,7 @@
         '<button class="buy' + (hired ? ' is-hired' : '') + '">' + (hired ? 'مسرّح' : 'وظّف') + '</button>';
       card.querySelector('.buy').addEventListener('click', () => {
         if (!hired && S.coins < s.wage * 2) { toast('محتاج على الأقل ' + (s.wage * 2) + ' جنيه في الخزنة'); Sound.bad(); return; }
-        S.staff[s.id] = !hired;
+        setupOf().staff[s.id] = !hired;
         save(); Sound.tap();
         toast(hired ? s.name + ' اتسرّح' : s.name + ' اتوظّف 🤝');
         renderRest();
@@ -468,11 +487,11 @@
   function renderSettings() { el.switchSound.classList.toggle('is-on', !!S.sound); }
 
   /* ---------- اليوم ---------- */
-  const D = { t: 0, active: [], arrivals: 0, served: 0, walk: 0, income: 0, cost: 0, repStart: 0, running: false, timer: 0, last: 0 };
+  const D = { t: 0, active: [], queue: [], arrivals: 0, served: 0, walk: 0, income: 0, cost: 0, repStart: 0, running: false, timer: 0, last: 0 };
 
   function startDay() {
     if (!menu().length) { toast('شغّل طبق واحد على الأقل في المنيو'); return; }
-    D.t = 0; D.active = []; D.arrivals = 0; D.served = 0; D.walk = 0; D.income = 0; D.cost = 0;
+    D.t = 0; D.active = []; D.queue = []; D.arrivals = 0; D.served = 0; D.walk = 0; D.income = 0; D.cost = 0;
     D.repStart = S.rep; D.running = true; D.timer = 0.6; D.last = 0;
     el.dayServed.textContent = '0'; el.dayWalk.textContent = '0'; el.dayIncome.textContent = '0';
     el.dayRep.textContent = Math.round(S.rep);
@@ -509,21 +528,31 @@
   function arrival() {
     const m = menu();
     const dish = m[Math.floor(Math.random() * m.length)];
-    if (D.active.length >= slots()) {
-      D.walk++;
-      S.rep = clamp(S.rep - 1, 0, 100);
-      el.dayWalk.textContent = D.walk;
-      el.dayRep.textContent = Math.round(S.rep);
-      flash('😠', 'مشي زعلان');
+    const inShop = D.active.length + D.queue.length;
+    if (D.active.length < slots()) {
+      D.active.push({ dish, left: serviceTime(), max: serviceTime() });
+      renderDayFloor();
       return;
     }
-    const c = { dish, left: serviceTime(), max: serviceTime() };
-    D.active.push(c);
-    renderDayFloor();
+    if (inShop < seats()) {
+      D.queue.push({ dish, left: serviceTime(), max: serviceTime() });
+      renderDayFloor();
+      return;
+    }
+    D.walk++;
+    S.rep = clamp(S.rep - 0.5, 0, 100);
+    el.dayWalk.textContent = D.walk;
+    el.dayRep.textContent = Math.round(S.rep);
+    flash('😠', 'مفيش مكان');
   }
 
   function serve(c) {
     D.active = D.active.filter((x) => x !== c);
+    if (D.queue.length && D.active.length < slots()) {
+      const next = D.queue.shift();
+      next.left = next.max = serviceTime();
+      D.active.push(next);
+    }
     D.served++;
     D.income += Math.round(S.dishes[c.dish.id].price * branch().price);
     D.cost += c.dish.cost;
@@ -542,6 +571,12 @@
       d.className = 'cust';
       const pct = Math.round((c.left / c.max) * 100);
       d.innerHTML = '<span>🧑🏽</span><small>' + c.dish.name + '</small><i style="width:' + pct + '%"></i>';
+      el.dayFloor.appendChild(d);
+    });
+    D.queue.forEach((c) => {
+      const d = document.createElement('div');
+      d.className = 'cust is-queue';
+      d.innerHTML = '<span>🧍</span><small>مستني · ' + c.dish.name + '</small>';
       el.dayFloor.appendChild(d);
     });
   }

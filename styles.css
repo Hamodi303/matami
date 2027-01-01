@@ -651,3 +651,4 @@ html[dir="rtl"] .track__fill{left:auto;right:0}
 .vault__btn--ghost{background:#FBF2E2;color:var(--brand);border:1px solid var(--line)}
 .vault__btn--ghost:disabled{background:#F5ECE2;color:#B39C88;border-color:var(--line)}
 #report-remit{font-size:11.5px;color:var(--mint);font-weight:800;display:block;padding:8px 14px;background:#F3FBF6}
+.cust.is-queue{background:#FBF2E2;border-style:dashed;opacity:.85}
