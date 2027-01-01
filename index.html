@@ -125,6 +125,12 @@
     <div class="panel__body">
       <p class="panel__lead">كل محافظة بتفتح لما تكسب فلوس كفاية <b>وتخلّص اللي قبلها</b>. الفرع اللي بتلعبه هو اللي بيعلّم عليه.</p>
       <div class="map" id="map-grid"></div>
+      <div class="vault-head">
+        <b>خزاين الفروع</b>
+        <button class="btn btn--ghost btn--sm" id="btn-collect-all">اجمع الكل</button>
+      </div>
+      <div class="vaults" id="vault-list"></div>
+      <p class="fine">الفرع المتختّم بيورّد لوحده كل يوم لحد سقف خزنته. الفرع اللي لسه بتلعبه بياخد فلوسه على إيدك بس.</p>
     </div>
   </section>
 
@@ -166,6 +172,7 @@
         <div class="row row--static"><span>أجور الفريق</span><b id="report-wages">0</b></div>
         <div class="row row--static"><span>المكسب</span><b id="report-profit">0</b></div>
         <div class="row row--static"><span>السمعة</span><b id="report-rep">0</b></div>
+        <div class="row row--static" id="report-remit" hidden></div>
       </div>
       <button class="btn btn--primary" id="btn-report-ok">كمّل</button>
     </div>

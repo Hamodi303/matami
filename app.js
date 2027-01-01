@@ -78,7 +78,8 @@
     },
     equip: { grill: 0, pots: 0, tables: 0, cashier: 0, decor: 0 },
     staff: { chef: false, waiter: false, cashier: false },
-    branch: 'cairo', unlocked: ['cairo'], days: { cairo: 0 }
+    branch: 'cairo', unlocked: ['cairo'], days: { cairo: 0 },
+    vaults: { cairo: 0 }, branchLvl: { cairo: 1 }
   };
 
   const $ = (s) => document.querySelector(s);
@@ -97,7 +98,9 @@
         equip: Object.assign({}, base.equip, p.equip || {}),
         staff: Object.assign({}, base.staff, p.staff || {}),
         days: Object.assign({}, base.days, p.days || {}),
-        unlocked: Array.isArray(p.unlocked) && p.unlocked.length ? p.unlocked : base.unlocked
+        unlocked: Array.isArray(p.unlocked) && p.unlocked.length ? p.unlocked : base.unlocked,
+        vaults: Object.assign({}, base.vaults, p.vaults || {}),
+        branchLvl: Object.assign({}, base.branchLvl, p.branchLvl || {})
       });
     } catch (e) { return base; }
   }
@@ -144,7 +147,7 @@
   /* ---------- عناصر ---------- */
   const el = {
     screens: { start: $('#screen-start'), rest: $('#screen-rest'), day: $('#screen-day'), map: $('#screen-map'), settings: $('#screen-settings') },
-    mapCoins: $('#map-coins'), mapGrid: $('#map-grid'), restBranch: $('#rest-branch'),
+    mapCoins: $('#map-coins'), mapGrid: $('#map-grid'), restBranch: $('#rest-branch'), vaultList: $('#vault-list'),
     startCoins: $('#start-coins'), startRep: $('#start-rep'), startDay: $('#start-day'),
     restCoins: $('#rest-coins'), sceneCap: $('#scene-cap'),
     panes: { equip: $('#pane-equip'), menu: $('#pane-menu'), staff: $('#pane-staff') },
@@ -172,6 +175,57 @@
   const isDone = (id) => (S.days[id] || 0) >= (GOV_BY[id] ? GOV_BY[id].days : 2);
   const prevOf = (id) => { const i = ROUTE.indexOf(id); return i > 0 ? ROUTE[i - 1] : null; };
   const isUnlocked = (id) => S.unlocked.indexOf(id) !== -1;
+  const vaultCap = (id) => 150 + 120 * (S.branchLvl[id] || 1);
+  const branchIncome = (id) => Math.round(45 * (GOV_BY[id] ? GOV_BY[id].price : 1) * (0.8 + 0.2 * (S.branchLvl[id] || 1)));
+  const vaultOf = (id) => S.vaults[id] || 0;
+
+  function accrueBranches() {
+    const gained = [];
+    S.unlocked.forEach((id) => {
+      if (id === S.branch) return;          // الفرع اللي بتلعبه مش بيورّد تلقائي
+      if (!isDone(id)) return;              // لازم يتختّم الأول
+      const before = vaultOf(id);
+      const cap = vaultCap(id);
+      if (before >= cap) return;
+      const add = Math.min(cap - before, branchIncome(id));
+      S.vaults[id] = before + add;
+      if (add > 0) gained.push({ id, add });
+    });
+    return gained;
+  }
+
+  function collectBranch(id) {
+    const v = vaultOf(id);
+    if (v <= 0) { toast('مفيش حاجة تتجمع هنا'); return; }
+    S.coins += v;
+    S.vaults[id] = 0;
+    save(); Sound.coin();
+    toast('اتجمع ' + fmt(v) + ' جنيه من ' + GOV_BY[id].name);
+    renderMap(); renderStart();
+  }
+
+  function collectAll() {
+    let total = 0;
+    S.unlocked.forEach((id) => { total += vaultOf(id); S.vaults[id] = 0; });
+    if (!total) { toast('مفيش حاجة تتجمع'); return; }
+    S.coins += total;
+    save(); Sound.coin();
+    toast('اتجمع ' + fmt(total) + ' جنيه من الفروع 💰');
+    renderMap(); renderStart();
+  }
+
+  function upgradeBranch(id) {
+    const lvl = S.branchLvl[id] || 1;
+    if (lvl >= 3) { toast('الفرع في أعلى مستوى'); return; }
+    const cost = 300 * lvl;
+    if (S.coins < cost) { toast('محتاج ' + (cost - S.coins) + ' جنيه كمان'); Sound.bad(); return; }
+    S.coins -= cost;
+    S.branchLvl[id] = lvl + 1;
+    save(); Sound.win();
+    toast(GOV_BY[id].name + ' اترقّى — سقف أعلى وتوريد أكتر');
+    renderMap();
+  }
+
   const canUnlock = (id) => {
     const g = GOV_BY[id];
     const prev = prevOf(id);
@@ -195,7 +249,7 @@
       let sub;
       if (cur) sub = 'الفرع الحالي · ' + (S.days[g.id] || 0) + '/' + g.days + ' أيام';
       else if (done) sub = 'خلصت ✓';
-      else if (unlocked) sub = 'مفتوح · ' + (S.days[g.id] || 0) + '/' + g.days;
+      else if (unlocked) sub = 'بتلعبه بإيدك · ' + (S.days[g.id] || 0) + '/' + g.days;
       else if (!prevDone) sub = 'محتاج تخلّص ' + GOV_BY[prev].name;
       else if (S.coins < g.cost) sub = 'محتاج ' + (g.cost - S.coins) + ' جنيه كمان';
       else sub = 'جاهز يفتح · ' + g.cost + ' جنيه';
@@ -205,10 +259,55 @@
         if (!prevDone) { toast('لازم تخلّص ' + GOV_BY[prev].name + ' الأول'); return; }
         if (S.coins < g.cost) { toast('محتاج ' + (g.cost - S.coins) + ' جنيه كمان'); return; }
         S.coins -= g.cost; S.unlocked.push(g.id); S.branch = g.id; S.days[g.id] = 0;
+        S.vaults[g.id] = S.vaults[g.id] || 0;
+        S.branchLvl[g.id] = S.branchLvl[g.id] || 1;
         save(); Sound.win(); renderMap(); renderStart();
         toast('فتحت فرع ' + g.name + ' 🎉');
       });
       el.mapGrid.appendChild(card);
+    });
+    renderVaults();
+  }
+
+  function renderVaults() {
+    if (!el.vaultList) return;
+    el.vaultList.innerHTML = '';
+    const ids = S.unlocked.slice().sort((a, b) => (isDone(b) ? 1 : 0) - (isDone(a) ? 1 : 0));
+    ids.forEach((id) => {
+      const g = GOV_BY[id];
+      const done = isDone(id);
+      const cur = S.branch === id;
+      const cap = vaultCap(id);
+      const v = vaultOf(id);
+      const pct = Math.round((v / cap) * 100);
+      const row = document.createElement('div');
+      row.className = 'vault' + (done ? ' is-auto' : '');
+      let state;
+      if (done) state = 'بيورّد لوحده · +' + branchIncome(id) + ' كل يوم';
+      else if (cur) state = 'بتلعبه بنفسك دلوقتي';
+      else state = 'مفتوح — بيتلعب بإيدك، مش بيورّد';
+      row.innerHTML =
+        '<div class="vault__top"><b>' + g.name + (cur ? ' · الحالي' : '') + '</b>' +
+        '<span class="vault__amount">' + fmt(v) + ' / ' + cap + '</span></div>' +
+        '<small>' + state + '</small>' +
+        '<div class="vault__bar"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="vault__actions"></div>';
+      const acts = row.querySelector('.vault__actions');
+      const collect = document.createElement('button');
+      collect.className = 'vault__btn';
+      collect.textContent = 'اجمع' + (v ? ' ' + fmt(v) : '');
+      collect.disabled = v <= 0;
+      collect.addEventListener('click', () => collectBranch(id));
+      acts.appendChild(collect);
+      if (done) {
+        const up = document.createElement('button');
+        up.className = 'vault__btn vault__btn--ghost';
+        up.textContent = (S.branchLvl[id] || 1) >= 3 ? 'أعلى مستوى' : 'ترقية · ' + (300 * (S.branchLvl[id] || 1));
+        up.disabled = (S.branchLvl[id] || 1) >= 3;
+        up.addEventListener('click', () => upgradeBranch(id));
+        acts.appendChild(up);
+      }
+      el.vaultList.appendChild(row);
     });
   }
 
@@ -466,6 +565,7 @@
     S.rep = clamp(S.rep + decorBonus, 0, 100);
     S.day += 1;
     S.days[S.branch] = (S.days[S.branch] || 0) + 1;
+    const gained = accrueBranches();
     save();
     el.reportDay.textContent = S.day - 1;
     el.reportServed.textContent = D.served;
@@ -476,6 +576,11 @@
     el.reportProfit.style.color = profit >= 0 ? 'var(--mint)' : 'var(--danger)';
     el.reportRep.textContent = (Math.round(S.rep - D.repStart) >= 0 ? '+' : '') + Math.round(S.rep - D.repStart);
     el.reportEmoji.textContent = profit >= 0 ? '🎉' : '😬';
+    const remit = (typeof gained !== 'undefined' && gained && gained.length)
+      ? 'توريد الفروع: ' + gained.map((x) => GOV_BY[x.id].name + ' +' + x.add).join(' · ')
+      : '';
+    const rl = $('#report-remit');
+    if (rl) { rl.textContent = remit; rl.hidden = !remit; }
     el.ovlReport.classList.add('is-open');
     Sound.win();
   }
@@ -487,6 +592,8 @@
     document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => showScreen(b.dataset.open)));
     document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
     $('#btn-day').addEventListener('click', startDay);
+    const ca = $('#btn-collect-all');
+    if (ca) ca.addEventListener('click', collectAll);
     $('#btn-end-day').addEventListener('click', endDay);
     $('#btn-report-ok').addEventListener('click', () => { el.ovlReport.classList.remove('is-open'); showScreen('rest'); });
     el.dlgOk.addEventListener('click', () => closeDialog(true));

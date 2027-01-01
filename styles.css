@@ -628,3 +628,26 @@ html[dir="rtl"] .track__fill{left:auto;right:0}
 .gov.is-done small{color:#3E8663}
 .gov.can-unlock{box-shadow:0 0 0 2px var(--brand-2), 0 6px 14px rgba(217,154,43,.25);animation:pulse 1.8s ease-in-out infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+
+/* ---------- خزاين الفروع ---------- */
+.vault-head{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 8px}
+.vault-head b{font-size:13.5px}
+.btn--sm{width:auto;padding:8px 14px;font-size:12px;border-radius:12px}
+.vaults{display:flex;flex-direction:column;gap:8px}
+.vault{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:var(--shadow-sm)}
+.vault.is-auto{border-color:#BFE0CF;background:#F6FBF8}
+.vault__top{display:flex;align-items:center;justify-content:space-between}
+.vault__top b{font-size:13px}
+.vault__amount{font-size:12px;font-weight:900;color:var(--brand)}
+.vault small{display:block;font-size:10.5px;color:var(--muted);font-weight:700;margin-top:2px}
+.vault__bar{height:6px;border-radius:99px;background:#F1E1D0;overflow:hidden;margin:7px 0 8px}
+.vault__bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand-2),var(--brand));border-radius:99px}
+.vault__actions{display:flex;gap:6px}
+.vault__btn{
+  flex:1;background:linear-gradient(135deg,#C97E1E,#9E3316);color:#fff;border-radius:11px;
+  padding:8px;font-size:11.5px;font-weight:900;
+}
+.vault__btn:disabled{background:#EFE3D0;color:#B39C88}
+.vault__btn--ghost{background:#FBF2E2;color:var(--brand);border:1px solid var(--line)}
+.vault__btn--ghost:disabled{background:#F5ECE2;color:#B39C88;border-color:var(--line)}
+#report-remit{font-size:11.5px;color:var(--mint);font-weight:800;display:block;padding:8px 14px;background:#F3FBF6}
