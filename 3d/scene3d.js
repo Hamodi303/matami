@@ -871,6 +871,10 @@ function animate() {
   const dt = Math.min(0.12, clock.getDelta());
   const t = clock.elapsedTime;
   frameCount++;
+  if (frameCount % 15 === 0 && canvasEl) {
+    const cw = canvasEl.clientWidth, ch = canvasEl.clientHeight;
+    if (cw > 4 && ch > 4 && (cw !== lastW || ch !== lastH)) resize();
+  }
   updateCustomers(dt);
   updateDayActors(dt);
   const swing = (o, moving, ph, amp) => {
@@ -920,9 +924,13 @@ function animate() {
   renderer.render(scene, camera);
 }
 
+let lastW = 0, lastH = 0;
+
 function resize() {
   if (!renderer || !canvasEl) return;
-  const w = canvasEl.clientWidth || 340, h = canvasEl.clientHeight || 300;
+  const w = canvasEl.clientWidth || 0, h = canvasEl.clientHeight || 0;
+  if (w < 4 || h < 4) return;
+  lastW = w; lastH = h;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
