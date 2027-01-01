@@ -647,7 +647,10 @@ const SEAT_POS = [
   { x: -2.2, z: -0.5 }, { x: -1.1, z: -0.5 }, { x: 0.0, z: -0.5 }, { x: 1.1, z: -0.5 }, { x: 2.2, z: -0.5 }
 ];
 const QUEUE_POS = [
-  { x: -2.6, z: 0.95 }, { x: -2.6, z: 1.6 }, { x: -2.6, z: 2.25 }, { x: -2.6, z: 2.9 }
+  { x: -2.4, z: 1.35 }, { x: -1.6, z: 1.35 }, { x: -0.8, z: 1.35 }, { x: 0.0, z: 1.35 },
+  { x: 0.8, z: 1.35 }, { x: 1.6, z: 1.35 }, { x: 2.4, z: 1.35 },
+  { x: -2.4, z: 2.15 }, { x: -1.6, z: 2.15 }, { x: -0.8, z: 2.15 }, { x: 0.0, z: 2.15 },
+  { x: 0.8, z: 2.15 }, { x: 1.6, z: 2.15 }, { x: 2.4, z: 2.15 }
 ];
 const DAY_TINTS = [0xE2A76F, 0xC98B5E, 0xF0C79B, 0xB9784A, 0xD9A06B, 0xE8B98A];
 
@@ -820,7 +823,8 @@ function debugProject(id) {
 }
 
 function dayAnchors() {
-  return dayActors.filter((c) => c.visible).map((c) => ({ x: c.position.x, y: 1.95, z: c.position.z, seated: !!c.userData.seated }));
+  return dayActors.filter((c) => c.visible && !c.userData.leaving)
+    .map((c) => ({ i: c.userData.actorIndex, x: c.position.x, y: 1.95, z: c.position.z, seated: !!c.userData.seated }));
 }
 
 function project(x, y, z) {

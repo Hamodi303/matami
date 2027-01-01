@@ -800,7 +800,9 @@
   function syncBubbles() {
     const layer = document.getElementById('day-bubbles');
     if (!layer || !window.Scene3D || !window.Scene3D.dayAnchors) return;
-    const anchors = window.Scene3D.dayAnchors() || [];
+    const anchorsAll = window.Scene3D.dayAnchors() || [];
+    const anchors = [];
+    anchorsAll.forEach((a) => { if (typeof a.i === 'number') anchors[a.i] = a; });
     const want = D.active.map((c) => ({ txt: c.dish.name, q: false }))
       .concat(D.queue.map((c) => ({ txt: 'مستني · ' + c.dish.name, q: true })));
     while (layer.children.length < want.length) {
