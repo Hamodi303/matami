@@ -1,9 +1,16 @@
-/* مطعمي 3D — preview service worker */
-const VERSION = 'koshary-3d-v4';
+/* مطعمي 3D — preview service worker (network-first for app code) */
+const VERSION = 'koshary-3d-v5';
 const CORE = ['./', './index.html', './styles.css', './app.js', './scene3d.js', './three.module.min.js'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(CORE).catch(() => {})).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request).then((res) => { const cp = res.clone(); caches.open(VERSION).then((c) => c.put(e.request, cp)).catch(() => {}); return res; }).catch(() => caches.match('./index.html'))));
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  const isCode = /\.(js|css|html)$/.test(url.pathname) || url.pathname.endsWith('/');
+  if (isCode) {
+    e.respondWith(fetch(req).then((res) => { const cp = res.clone(); caches.open(VERSION).then((c) => c.put(req, cp)).catch(() => {}); return res; }).catch(() => caches.match(req).then((r) => r || caches.match('./index.html'))));
+    return;
+  }
+  e.respondWith(caches.match(req).then((r) => r || fetch(req).then((res) => { const cp = res.clone(); caches.open(VERSION).then((c) => c.put(req, cp)).catch(() => {}); return res; })));
 });
