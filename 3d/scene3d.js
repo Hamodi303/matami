@@ -657,8 +657,8 @@ function setDay(day) {
   if (!!day !== wasDay) {
     if (day) {
       camSaved = { theta: cam.theta, phi: cam.phi, radius: cam.radius, target: cam.target.clone() };
-      cam.theta = 0.18; cam.phi = 0.60; cam.radius = 16.4;
-      cam.target.set(-1.0, 0.85, 0.25);
+      cam.theta = 0.30; cam.phi = 0.60; cam.radius = 21.0;
+      cam.target.set(0.0, 0.95, 0.55);
     } else if (camSaved) {
       cam.theta = camSaved.theta; cam.phi = camSaved.phi; cam.radius = camSaved.radius; cam.target.copy(camSaved.target);
     }
