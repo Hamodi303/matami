@@ -23,7 +23,7 @@ let dragState = null;
 let canvasEl = null, spotObjects = {}, hitList = [], onTap = null, raf = 0;
 let chef = null, helpers = [], steamPuffs = [], running = false;
 let charTemplate = null, charLoading = false, mixers = [], customers = [], customerTimer = 4, charScale = 1, floorMesh = null;
-let dayActors = [], dayMode = false, chefWalk = 0, camSaved = null;
+let dayActors = [], dayMode = false, chefWalk = 0, camSaved = null, onServe = null;
 
 const COL = {
   wall: 0xF6DFB4, wallLow: 0xC98B52, floorA: 0xC9A26E, floorB: 0xB8905C,
@@ -522,6 +522,23 @@ function onPointerUp(ev) {
   pointer.x = ((ev.clientX - r.left) / r.width) * 2 - 1;
   pointer.y = -((ev.clientY - r.top) / r.height) * 2 + 1;
   raycaster.setFromCamera(pointer, camera);
+  if (onServe) {
+    const vis = dayActors.filter((c) => c.visible && !c.userData.leaving);
+    const ch = raycaster.intersectObjects(vis, true);
+    if (ch.length) {
+      let o = ch[0].object;
+      while (o && o.userData.actorIndex === undefined) o = o.parent;
+      if (o && o.userData.actorIndex !== undefined) { onServe(o.userData.actorIndex); return; }
+    }
+    let best = -1, bestD = 46;
+    vis.forEach((c) => {
+      const pr = project(c.position.x, 1.05, c.position.z);
+      if (!pr || !pr.visible) return;
+      const d = Math.hypot(pr.x - (ev.clientX - r.left), pr.y - (ev.clientY - r.top));
+      if (d < bestD) { bestD = d; best = c.userData.actorIndex; }
+    });
+    if (best >= 0) { onServe(best); return; }
+  }
   const hits = raycaster.intersectObjects(hitList, true);
   if (hits.length) {
     let o = hits[0].object;
@@ -640,8 +657,8 @@ function setDay(day) {
   if (!!day !== wasDay) {
     if (day) {
       camSaved = { theta: cam.theta, phi: cam.phi, radius: cam.radius, target: cam.target.clone() };
-      cam.theta = 0.18; cam.phi = 0.62; cam.radius = 15.0;
-      cam.target.set(-0.5, 0.85, 0.15);
+      cam.theta = 0.18; cam.phi = 0.60; cam.radius = 16.4;
+      cam.target.set(-1.0, 0.85, 0.25);
     } else if (camSaved) {
       cam.theta = camSaved.theta; cam.phi = camSaved.phi; cam.radius = camSaved.radius; cam.target.copy(camSaved.target);
     }
@@ -664,8 +681,17 @@ function setDay(day) {
   dayActors.forEach((c, i) => {
     const isActive = i < act.length;
     const on = i < total;
-    c.visible = on;
-    if (!on) return;
+    if (!on) {
+      if (c.visible && !c.userData.leaving) {
+        c.userData.leaving = performance.now();
+        c.userData.tx = -3.3; c.userData.tz = 2.9;
+        c.userData.seated = false;
+      }
+      return;
+    }
+    c.userData.leaving = 0;
+    c.userData.actorIndex = i;
+    c.visible = true;
     const p = isActive ? SEAT_POS[i % SEAT_POS.length] : QUEUE_POS[(i - act.length) % QUEUE_POS.length];
     c.userData.tx = p.x;
     c.userData.tz = p.z;
@@ -679,6 +705,7 @@ function setDay(day) {
 function updateDayActors(dt) {
   dayActors.forEach((c) => {
     if (!c.visible) return;
+    if (c.userData.leaving && performance.now() - c.userData.leaving > 2600) { c.visible = false; c.userData.leaving = 0; return; }
     const dx = c.userData.tx - c.position.x;
     const dz = c.userData.tz - c.position.z;
     const d = Math.hypot(dx, dz);
@@ -700,9 +727,10 @@ function updateDayActors(dt) {
     chef.position.x += (x - chef.position.x) * Math.min(1, dt * 2.2);
     chef.position.z += (-2.0 - chef.position.z) * Math.min(1, dt * 2.2);
     chef.rotation.y = 0.15;
-    const busy = dayActors.some((c) => c.visible && c.userData.seated);
+    const busy = dayActors.some((c) => c.visible && c.userData.seated && !c.userData.leaving);
     chef.userData.moving = Math.abs(x - chef.position.x) > 0.12;
     chef.userData.cook = busy;
+    chef.position.y = busy ? Math.abs(Math.sin(chefWalk * 5.5)) * 0.035 : 0;
   }
 }
 
@@ -780,6 +808,7 @@ function setGfx(isHigh) {
 
 function setActive(v) { active = v; if (v && renderer && !raf) animate(); }
 function setTapHandler(fn) { onTap = fn; }
+function setServeHandler(fn) { onServe = fn; }
 
 function debugProject(id) {
   const e = spotObjects[id];
@@ -788,6 +817,17 @@ function debugProject(id) {
   v.project(camera);
   const r = canvasEl.getBoundingClientRect();
   return { x: r.left + (v.x * 0.5 + 0.5) * r.width, y: r.top + (-v.y * 0.5 + 0.5) * r.height };
+}
+
+function dayAnchors() {
+  return dayActors.filter((c) => c.visible).map((c) => ({ x: c.position.x, y: 1.95, z: c.position.z, seated: !!c.userData.seated }));
+}
+
+function project(x, y, z) {
+  if (!canvasEl || !camera) return null;
+  const v = new THREE.Vector3(x, y, z).project(camera);
+  const r = canvasEl.getBoundingClientRect();
+  return { x: (v.x * 0.5 + 0.5) * r.width, y: (-v.y * 0.5 + 0.5) * r.height, visible: v.z < 1 };
 }
 
 function debugInfo() {
@@ -800,5 +840,5 @@ function debugInfo() {
     cam: getCamera()
   };
 }
-window.Scene3D = { init, sync, setGfx, setActive, setTapHandler, debugProject, setCamera, setPreset, setLock, getCamera, debugInfo, spawnNow: () => spawnCustomer(), setDay, resize };
+window.Scene3D = { init, sync, setGfx, setActive, setTapHandler, debugProject, setCamera, setPreset, setLock, getCamera, debugInfo, spawnNow: () => spawnCustomer(), setDay, resize, dayAnchors, project, setServeHandler };
 window.dispatchEvent(new Event('scene3d-ready'));

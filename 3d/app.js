@@ -580,6 +580,14 @@
     try {
       window.Scene3D.init(cv);
       window.Scene3D.setTapHandler(tapSpot);
+      if (window.Scene3D.setServeHandler) {
+        window.Scene3D.setServeHandler((i) => {
+          const c = D.active[i];
+          if (!c) return;
+          serve(c);
+          try { syncBubbles(); } catch (e) {}
+        });
+      }
       window.Scene3D.setGfx(S.gfx !== 'normal');
       const sc = document.getElementById('scene');
       if (sc) sc.classList.add('is-3d');
@@ -789,6 +797,29 @@
     try { window.Scene3D.resize(); } catch (e) {}
   }
 
+  function syncBubbles() {
+    const layer = document.getElementById('day-bubbles');
+    if (!layer || !window.Scene3D || !window.Scene3D.dayAnchors) return;
+    const anchors = window.Scene3D.dayAnchors() || [];
+    const want = D.active.map((c) => ({ txt: c.dish.name, q: false }))
+      .concat(D.queue.map((c) => ({ txt: 'مستني · ' + c.dish.name, q: true })));
+    while (layer.children.length < want.length) {
+      const d = document.createElement('div');
+      d.className = 'dbub';
+      layer.appendChild(d);
+    }
+    Array.prototype.forEach.call(layer.children, (el, i) => {
+      const a = anchors[i], w = want[i];
+      if (!a || !w || !a.seated && w.q === false) { el.style.display = 'none'; return; }
+      const p = window.Scene3D.project(a.x, a.y, a.z);
+      if (!p || !p.visible) { el.style.display = 'none'; return; }
+      el.style.display = 'block';
+      el.style.transform = 'translate(-50%,-100%) translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px)';
+      if (el.dataset.txt !== w.txt) { el.dataset.txt = w.txt; el.textContent = w.txt; }
+      el.classList.toggle('is-q', w.q);
+    });
+  }
+
   function startDay() {
     if (!menu().length) { toast('شغّل طبق واحد على الأقل في المنيو'); return; }
     D.t = 0; D.active = []; D.queue = []; D.arrivals = 0; D.served = 0; D.walk = 0; D.income = 0; D.cost = 0;
@@ -822,7 +853,7 @@
       c.left -= dt;
       if (c.left <= 0) serve(c);
     }
-    if (is3D()) { try { window.Scene3D.setDay(D); } catch (e) {} }
+    if (is3D()) { try { window.Scene3D.setDay(D); syncBubbles(); } catch (e) {} }
     if (D.t >= DAY_SECONDS) { endDay(); return; }
     requestAnimationFrame(dayTick);
   }
@@ -897,7 +928,7 @@
   function endDay() {
     if (!D.running) return;
     D.running = false;
-    if (is3D()) { try { window.Scene3D.setDay(null); } catch (e) {} returnCanvasFromDay(); }
+    if (is3D()) { try { window.Scene3D.setDay(null); } catch (e) {} const lb = document.getElementById('day-bubbles'); if (lb) lb.innerHTML = ''; returnCanvasFromDay(); }
     const w = wages();
     const waste = D.cost > 0 ? Math.max(1, Math.round(D.cost * wasteRate())) : 0;
     const over = overTotal();
