@@ -948,7 +948,10 @@
     function copyCode(text) {
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => toast('الكود اتنسخ \u2705')).catch(() => {});
+          navigator.clipboard.writeText(text).then(() => toast('الكود اتنسخ \u2705')).catch(() => {
+            try { codeBox.focus(); codeBox.select(); document.execCommand('copy'); } catch (e) {}
+            toast('الكود في الصندوق — انسخه بإيدك');
+          });
           return;
         }
       } catch (e) {}
