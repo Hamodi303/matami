@@ -285,6 +285,14 @@
           <span class="row__label"><span aria-hidden="true">✨</span> جرافيك عالي</span>
           <span class="switch" id="switch-gfx" aria-hidden="true"><i></i></span>
         </button>
+        <button class="row" id="set-export">
+          <span class="row__label"><span aria-hidden="true">📤</span> انسخ كود التقدم</span>
+          <span class="row__chev">›</span>
+        </button>
+        <button class="row" id="set-import">
+          <span class="row__label"><span aria-hidden="true">📥</span> استرجع بكود</span>
+          <span class="row__chev">›</span>
+        </button>
         <a class="row" href="./privacy.html" target="_blank" rel="noopener">
           <span class="row__label"><span aria-hidden="true">🔒</span> سياسة الخصوصية</span>
           <span class="row__chev">›</span>
@@ -315,6 +323,17 @@
         <div class="row row--static" id="report-remit" hidden></div>
       </div>
       <button class="btn btn--primary" id="btn-report-ok">كمّل</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="ovl-code" aria-hidden="true">
+    <div class="card card--dialog">
+      <h3 id="code-title">كود التقدم</h3>
+      <p class="card__text" id="code-hint">انسخ الكود واحفظه في مكان آمن.</p>
+      <textarea id="code-box" class="codebox" rows="4" dir="ltr" spellcheck="false" autocapitalize="off" placeholder="KSH1..."></textarea>
+      <button class="btn btn--primary" id="btn-code-copy">انسخ الكود</button>
+      <button class="btn btn--primary" id="btn-code-restore">استرجع التقدم</button>
+      <button class="link-btn link-btn--muted" id="btn-code-close">إغلاق</button>
     </div>
   </div>
 

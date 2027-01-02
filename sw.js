@@ -1,5 +1,5 @@
 /* مطعمي — service worker */
-const VERSION = 'koshary-v12';
+const VERSION = 'koshary-v13';
 const CACHE_PREFIX = 'koshary-v';
 const CORE = [
   './',

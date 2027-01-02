@@ -776,3 +776,9 @@ html[dir="rtl"] .track__fill{left:auto;right:0}
 .fin-row--net span{font-weight:900;color:var(--ink)}
 .fin-row--hist span{color:var(--muted)}
 .fin-empty{margin:0;font-size:12px;color:var(--muted);font-weight:700}
+
+/* كود التقدم */
+.codebox{width:100%;margin:10px 0 12px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#FFFBF4;color:var(--ink);font:600 12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;resize:none;direction:ltr;text-align:left}
+.codebox:focus{outline:none;border-color:var(--brand)}
+#ovl-code .btn{margin-top:2px}
+#ovl-code .btn[hidden]{display:none}

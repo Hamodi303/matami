@@ -102,33 +102,65 @@
   const fmt = (n) => String(Math.round(n));
 
   let S = load();
-  function load() {
+  function normalizeState(p) {
     const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    const st = Object.assign(base, p, {
+      dishes: Object.assign({}, base.dishes, p.dishes || {}),
+      days: Object.assign({}, base.days, p.days || {}),
+      unlocked: Array.isArray(p.unlocked) && p.unlocked.length ? p.unlocked : base.unlocked,
+      vaults: Object.assign({}, base.vaults, p.vaults || {}),
+      branchLvl: Object.assign({}, base.branchLvl, p.branchLvl || {}),
+      setups: Object.assign({}, p.setups || {})
+    });
+    if (!st.setups || !Object.keys(st.setups).length) {
+      st.setups = {};
+      if (p.equip || p.staff) {
+        st.setups.cairo = {
+          equip: Object.assign({ grill: 0, pots: 0, tables: 0, cashier: 0, decor: 0 }, p.equip || {}),
+          staff: Object.assign({ chef: false, waiter: false, cashier: false }, p.staff || {})
+        };
+      }
+    }
+    return st;
+  }
+  function load() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
-      if (!raw) return base;
-      const p = JSON.parse(raw);
-      const st = Object.assign(base, p, {
-        dishes: Object.assign({}, base.dishes, p.dishes || {}),
-        days: Object.assign({}, base.days, p.days || {}),
-        unlocked: Array.isArray(p.unlocked) && p.unlocked.length ? p.unlocked : base.unlocked,
-        vaults: Object.assign({}, base.vaults, p.vaults || {}),
-        branchLvl: Object.assign({}, base.branchLvl, p.branchLvl || {}),
-        setups: Object.assign({}, p.setups || {})
-      });
-      if (!st.setups || !Object.keys(st.setups).length) {
-        st.setups = {};
-        if (p.equip || p.staff) {
-          st.setups.cairo = {
-            equip: Object.assign({ grill: 0, pots: 0, tables: 0, cashier: 0, decor: 0 }, p.equip || {}),
-            staff: Object.assign({ chef: false, waiter: false, cashier: false }, p.staff || {})
-          };
-        }
-      }
-      return st;
-    } catch (e) { return base; }
+      if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      return normalizeState(JSON.parse(raw));
+    } catch (e) { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
   }
   function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+
+  /* ---------- كود التقدم (نقل الحفظ بين الأجهزة) ---------- */
+  const CODE_PREFIX = 'KSH1';
+  function b64e(str) { return btoa(unescape(encodeURIComponent(str))).replace(/=+$/, ''); }
+  function b64d(str) {
+    let v = String(str || '').replace(/\s+/g, '');
+    while (v.length % 4) v += '=';
+    return decodeURIComponent(escape(atob(v)));
+  }
+  function hash32(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(36);
+  }
+  function progressCode() {
+    const json = JSON.stringify(S);
+    return CODE_PREFIX + '.' + hash32(json) + '.' + b64e(json);
+  }
+  function parseProgressCode(code) {
+    const raw = String(code || '').trim().replace(/\s+/g, '');
+    if (!raw) throw new Error('empty');
+    const parts = raw.split('.');
+    if (parts.length !== 3 || parts[0] !== CODE_PREFIX) throw new Error('format');
+    const json = b64d(parts[2]);
+    if (hash32(json) !== parts[1]) throw new Error('checksum');
+    const p = JSON.parse(json);
+    if (!p || typeof p !== 'object' || Array.isArray(p)) throw new Error('data');
+    if (typeof p.coins !== 'number' || typeof p.day !== 'number' || typeof p.rep !== 'number') throw new Error('data');
+    return p;
+  }
 
   /* ---------- صوت ---------- */
   const Sound = {
@@ -895,6 +927,75 @@
         save(); applyGfx();
         renderStart(); showScreen('start');
         toast('التقدم اتصفّر');
+      });
+    });
+    const codeBox = $('#code-box');
+    const codeTitle = $('#code-title');
+    const codeHint = $('#code-hint');
+    const btnCopy = $('#btn-code-copy');
+    const btnRestore = $('#btn-code-restore');
+    const ovlCode = $('#ovl-code');
+    function openCode() {
+      if (!ovlCode) return;
+      ovlCode.classList.add('is-open');
+      ovlCode.setAttribute('aria-hidden', 'false');
+    }
+    function closeCode() {
+      if (!ovlCode) return;
+      ovlCode.classList.remove('is-open');
+      ovlCode.setAttribute('aria-hidden', 'true');
+    }
+    function copyCode(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => toast('الكود اتنسخ \u2705')).catch(() => {});
+          return;
+        }
+      } catch (e) {}
+      try {
+        codeBox.focus(); codeBox.select();
+        document.execCommand('copy');
+        toast('الكود اتنسخ \u2705');
+      } catch (e) {}
+    }
+    if ($('#set-export')) $('#set-export').addEventListener('click', () => {
+      const code = progressCode();
+      codeBox.value = code;
+      codeBox.readOnly = true;
+      codeTitle.textContent = 'كود التقدم';
+      codeHint.textContent = 'الكود ده فيه كل تقدمك. انسخه واحفظه، وعلى أي موبايل تاني: الإعدادات ← استرجع بكود.';
+      btnCopy.hidden = false; btnRestore.hidden = true;
+      openCode();
+      copyCode(code);
+    });
+    if ($('#set-import')) $('#set-import').addEventListener('click', () => {
+      codeBox.value = '';
+      codeBox.readOnly = false;
+      codeTitle.textContent = 'استرجع بكود';
+      codeHint.textContent = 'الصق كود التقدم هنا واضغط استرجع. تقدمك الحالي هيتستبدل بالكود.';
+      btnCopy.hidden = true; btnRestore.hidden = false;
+      openCode();
+      try { codeBox.focus(); } catch (e) {}
+    });
+    if (btnCopy) btnCopy.addEventListener('click', () => { if (codeBox.value) copyCode(codeBox.value); });
+    if ($('#btn-code-close')) $('#btn-code-close').addEventListener('click', closeCode);
+    if (btnRestore) btnRestore.addEventListener('click', () => {
+      let parsed = null;
+      try { parsed = parseProgressCode(codeBox.value); } catch (e) {
+        toast('الكود مش صحيح — اتأكد إنك نسخته كله');
+        return;
+      }
+      confirmDialog('استرجاع التقدم', 'هيتم استبدال تقدمك الحالي بالتقدم اللي في الكود. متأكد؟').then((ok) => {
+        if (!ok) return;
+        try {
+          S = normalizeState(parsed);
+          save();
+          closeCode();
+          toast('رجّعنا تقدمك \u2705');
+          setTimeout(() => { location.reload(); }, 700);
+        } catch (e) {
+          toast('مش قادر أرجّع الكود ده');
+        }
       });
     });
     document.addEventListener('visibilitychange', () => {
