@@ -311,6 +311,14 @@
           <span class="row__label"><span aria-hidden="true">✨</span> جرافيك عالي</span>
           <span class="switch" id="switch-gfx" aria-hidden="true"><i></i></span>
         </button>
+        <button class="row" id="set-export">
+          <span class="row__label"><span aria-hidden="true">📤</span> انسخ كود التقدم</span>
+          <span class="row__chev">›</span>
+        </button>
+        <button class="row" id="set-import">
+          <span class="row__label"><span aria-hidden="true">📥</span> استرجع بكود</span>
+          <span class="row__chev">›</span>
+        </button>
         <a class="row" href="../privacy.html" target="_blank" rel="noopener">
           <span class="row__label"><span aria-hidden="true">🔒</span> سياسة الخصوصية</span>
           <span class="row__chev">›</span>
@@ -344,6 +352,17 @@
     </div>
   </div>
 
+  <div class="overlay" id="ovl-code" aria-hidden="true">
+    <div class="card card--dialog">
+      <h3 id="code-title">كود التقدم</h3>
+      <p class="card__text" id="code-hint">انسخ الكود واحفظه في مكان آمن.</p>
+      <textarea id="code-box" class="codebox" rows="4" dir="ltr" spellcheck="false" autocapitalize="off" placeholder="KSH1..."></textarea>
+      <button class="btn btn--primary" id="btn-code-copy">انسخ الكود</button>
+      <button class="btn btn--primary" id="btn-code-restore">استرجع التقدم</button>
+      <button class="link-btn link-btn--muted" id="btn-code-close">إغلاق</button>
+    </div>
+  </div>
+
   <div class="overlay" id="ovl-dialog" aria-hidden="true">
     <div class="card card--dialog">
       <h3 id="dlg-title">متأكد؟</h3>
@@ -356,8 +375,8 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
-<script src="./app.js?v=9"></script>
+<script src="./app.js?v=10"></script>
   <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
-  <script type="module" src="./scene3d.js?v=9"></script>
+  <script type="module" src="./scene3d.js?v=10"></script>
 </body>
 </html>

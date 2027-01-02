@@ -1,5 +1,5 @@
 /* مطعمي 3D — preview service worker (network-first for app code) */
-const VERSION = 'koshary-3d-v9';
+const VERSION = 'koshary-3d-v10';
 const CACHE_PREFIX = 'koshary-3d-';
 const CORE = ['./', './index.html', './styles.css', './app.js', './scene3d.js', './three.module.min.js'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(CORE).catch(() => {})).then(() => self.skipWaiting())); });
