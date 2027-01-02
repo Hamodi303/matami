@@ -946,18 +946,28 @@
       ovlCode.setAttribute('aria-hidden', 'true');
     }
     function copyCode(text) {
+      let settled = false;
+      const manual = () => {
+        if (settled) return;
+        settled = true;
+        try { codeBox.focus(); codeBox.select(); document.execCommand('copy'); } catch (e) {}
+        toast('الكود في الصندوق — انسخه بإيدك');
+      };
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => toast('الكود اتنسخ \u2705')).catch(() => {
-            try { codeBox.focus(); codeBox.select(); document.execCommand('copy'); } catch (e) {}
-            toast('الكود في الصندوق — انسخه بإيدك');
-          });
+          navigator.clipboard.writeText(text).then(() => {
+            if (settled) return;
+            settled = true;
+            toast('الكود اتنسخ \u2705');
+          }).catch(manual);
+          setTimeout(manual, 900);
           return;
         }
       } catch (e) {}
       try {
         codeBox.focus(); codeBox.select();
         document.execCommand('copy');
+        settled = true;
         toast('الكود اتنسخ \u2705');
       } catch (e) {}
     }
