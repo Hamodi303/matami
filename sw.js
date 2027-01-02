@@ -1,5 +1,6 @@
 /* مطعمي — service worker */
 const VERSION = 'koshary-v12';
+const CACHE_PREFIX = 'koshary-v';
 const CORE = [
   './',
   './index.html',
@@ -24,7 +25,9 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(
+        keys.filter((k) => k.indexOf(CACHE_PREFIX) === 0 && k !== VERSION).map((k) => caches.delete(k))
+      ))
       .then(() => self.clients.claim())
   );
 });
